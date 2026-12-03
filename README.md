@@ -51,12 +51,14 @@ English, French and Arabic, screenshots, feature graphic, privacy policy and que
 
 ## Firebase leaderboard
 
-1. Create a Firebase project, add a **Web app**, and enable **Cloud Firestore**.
-2. `cp .env.example .env` and paste the web app config values.
-3. Deploy the rules: `npx firebase-tools deploy --only firestore:rules` (rules are in `firebase/firestore.rules`).
-4. Restart `npx expo start`.
+The game uses its own Firebase project, `charbaman-game`; its public web config is the default in
+`src/services/firebase.ts`, so no setup is needed. `npm run deploy:web` deploys the web build
+(https://charbaman-game.web.app) and the rules in `firebase/firestore.rules`.
 
-Scores live at `leaderboards/{endless|casablanca|safi|marrakech|fes|tangier}/scores`. Without a `.env`, the game
+To use another project, copy `.env.example` to `.env`, fill in every value, deploy the rules to that project and
+restart `npx expo start`.
+
+Scores live at `leaderboards/{endless|casablanca|safi|marrakech|fes|tangier}/scores`. Offline, the game
 keeps working and the leaderboard shows scores saved on the phone.
 
 ## 3D hero model

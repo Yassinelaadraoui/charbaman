@@ -40,5 +40,8 @@ yarn-error.*
 /ios
 /android
 
+# Firebase CLI cache
+.firebase/
+
 # Firebase keys
 .env

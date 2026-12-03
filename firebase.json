@@ -1,5 +1,7 @@
 {
   "firestore": {
+    "database": "(default)",
+    "location": "eur3",
     "rules": "firebase/firestore.rules"
   },
   "hosting": {
@@ -33,7 +35,6 @@
           }
         ]
       }
-    ],
-    "site": "charbaman"
+    ]
   }
 }

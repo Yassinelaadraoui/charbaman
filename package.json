@@ -41,7 +41,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "tsx scripts/names-test.ts && tsx scripts/progression-test.ts && tsx scripts/soak-test.ts",
-    "deploy:web": "expo export --platform web --output-dir dist && npx firebase-tools deploy --only hosting:charbaman"
+    "deploy:web": "expo export --platform web --output-dir dist && npx firebase-tools deploy --only hosting,firestore:rules --project charbaman-game"
   },
   "private": true
 }
