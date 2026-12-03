@@ -57,6 +57,12 @@
           "enableBackgroundPlayback": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "86038656-061e-42e5-b985-7d81bf8859af"
+      }
+    },
+    "owner": "yassinelaadraoui"
   }
 }
