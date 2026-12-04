@@ -2,9 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
 
 const SPRITE = require('../../assets/charbaman.png');
-const RATIO = 549 / 891;
+const RATIO = 408 / 887;
 
-// The pixel-art Charbaman, breathing and swaying in his pose.
+// Charbaman holding up a Charba (rendered by scripts/blender/hero.py --art), breathing and swaying in his pose.
 export function CharbaSprite({ height, still = false }: { height: number; still?: boolean }) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageSourcePropType, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BackButton, Screen } from '../components/ui';
 import { Bottle } from '../game/sprites';
@@ -11,22 +11,16 @@ import { Key, fmt, t } from '../i18n';
 
 type Props = { save: SaveData; onBuy: (s: Suit) => boolean; onBack: () => void };
 
-// A little figure in the suit's colours: helmet, body, belt and boots, like the hero from behind.
-function SuitFigure({ suit }: { suit: Suit }) {
-  const [main, trim] = suit.swatch;
-  return (
-    <View style={styles.figure}>
-      <View style={[styles.head, { backgroundColor: main, borderColor: trim }]} />
-      <View style={[styles.torso, { backgroundColor: main }]}>
-        <View style={[styles.belt, { backgroundColor: trim }]} />
-      </View>
-      <View style={styles.legs}>
-        <View style={[styles.leg, { backgroundColor: main, borderBottomColor: trim }]} />
-        <View style={[styles.leg, { backgroundColor: main, borderBottomColor: trim }]} />
-      </View>
-    </View>
-  );
-}
+// Charbaman in each outfit (rendered by scripts/blender/hero.py --art).
+const FIGURES: Record<string, ImageSourcePropType> = {
+  classic: require('../../assets/suits/classic.png'),
+  mint: require('../../assets/suits/mint.png'),
+  majorelle: require('../../assets/suits/majorelle.png'),
+  sahara: require('../../assets/suits/sahara.png'),
+  zellige: require('../../assets/suits/zellige.png'),
+  royal: require('../../assets/suits/royal.png'),
+  midnight: require('../../assets/suits/midnight.png'),
+};
 
 export function ShopScreen({ save, onBuy, onBack }: Props) {
   const [shake, setShake] = useState<string | null>(null);
@@ -64,7 +58,7 @@ export function ShopScreen({ save, onBuy, onBack }: Props) {
                   }
                 }}
               >
-                <SuitFigure suit={s} />
+                <Image source={FIGURES[s.id]} resizeMode="contain" style={styles.figure} />
                 <Text style={styles.name}>{t(`suit.${s.id}` as Key)}</Text>
                 <View style={[styles.price, owned ? styles.priceOwned : short > 0 ? styles.priceShort : null]}>
                   {!owned && <Bottle m={16} />}
@@ -88,12 +82,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', paddingBottom: 30 },
   card: { width: '47.5%', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 18, padding: 12, alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)' },
   cardWorn: { borderColor: colors.gold, backgroundColor: 'rgba(255,210,63,0.18)' },
-  figure: { alignItems: 'center', height: 104, justifyContent: 'flex-end', marginBottom: 8 },
-  head: { width: 30, height: 32, borderRadius: 15, borderWidth: 3, marginBottom: 3 },
-  torso: { width: 44, height: 40, borderTopLeftRadius: 14, borderTopRightRadius: 14, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, justifyContent: 'flex-end', overflow: 'hidden' },
-  belt: { height: 7 },
-  legs: { flexDirection: 'row', gap: 6 },
-  leg: { width: 15, height: 26, borderBottomWidth: 6, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+  figure: { width: 78, height: 150, marginBottom: 8 },
   name: { color: colors.white, fontWeight: '900', fontSize: 15, textAlign: 'center' },
   price: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.orange, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   priceOwned: { backgroundColor: colors.cream },

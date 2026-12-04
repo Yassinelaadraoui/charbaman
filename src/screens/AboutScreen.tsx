@@ -10,28 +10,17 @@ import { CONTACT_EMAIL } from '../config';
 // Every outside asset in the game. 3D models are CC-BY-4.0 unless marked otherwise.
 const CREDITS: [string, string][] = [
   ['Petit taxi, based on "Hong Kong Taxi"', 'Goedude'],
-  ['Hassan II Mosque, Derby House, Popular House, Old Neighborhood House, Morocco House', 'abdlilah ben'],
-  ['Hassan Tower', 'Ysn.Aitaddi'],
-  ['City Gate, Mixed Facade, Moroccan Boy, Majmar', 'Mrigua Mohamed'],
-  ['City walls ("Moroccan culture")', 'medbunz'],
   ['Dacia Lodgy', 'abdelghani.0'],
   ['Police van', 'FF 3DMODEL'],
-  ['Palm tree', 'KrazzyElf'],
-  ['Maple tree', 'atrodler'],
-  ['Tea table', 'A9908244'],
-  ['Apple box', 'Pixxellab'],
   ['Juice bottle', 'Spacesea'],
   ['200 dirham note', 'lordmehemedz (Sketchfab Standard licence)'],
   ['Tagine', 'laabidate'],
-  ['Fruit stall', 'Isa_van_den_Bosch'],
-  ['Spice market', 'zeroual.elmehdi'],
   ['Donkey', 'WildMesh 3D'],
   ['Chicken', 'MAXDESIGN-3D'],
   ['Bus stop', 'evtushenko'],
   ['Danger sign', 'AbouAli'],
-  ['Old man', 'anandmohan662'],
   ['Sound effects and particles', 'Kenney (CC0)'],
-  ['Music, suit, cats, pigeons, gulls and lamps', 'made for Charbaman'],
+  ['Music, Charbaman, the people, buildings, monuments, stalls, cats, pigeons and gulls', 'made for Charbaman'],
 ];
 
 export function AboutScreen({ onBack }: { onBack: () => void }) {

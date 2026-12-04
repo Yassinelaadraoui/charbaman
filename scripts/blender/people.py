@@ -330,7 +330,7 @@ def make_robe(hem=0.5, segs=2, role='suit', stripe='stripe', trim='gold', n=30, 
         for q in range(sub):
             ang.append(c + thin / 2 + (per - thin) * q / sub)
             kind.append('w')
-    zs = rows or [z for z in (hem, hem + 0.035, 0.22, 0.36, 0.5, 0.62, 0.74, 0.86, 0.96, 1.07, 1.17, 1.26, 1.335, 1.395, 1.44, neck_z) if z in (hem, hem + 0.035) or z > hem + 0.07]
+    zs = rows or [z for z in sorted({hem, hem + 0.035, 0.22, 0.36, 0.5, 0.62, 0.74, 0.86, 0.96, 1.07, 1.17, 1.26, 1.335, 1.395, 1.44, neck_z}) if z in (hem, hem + 0.035) or z > hem + 0.07]
     rings = []
     for z in zs:
         rx, ry = robe_radius(z, flare)

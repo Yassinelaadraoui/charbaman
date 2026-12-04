@@ -18,7 +18,8 @@ type Walk = { poses: number; seconds: number; speed: number };
 type Who = { data: MoMesh; looks: Palette[]; cycle: Walk };
 const cycle = (seconds: number, stride = 0): Walk => ({ poses: 8, seconds, speed: stride / seconds });
 
-const CAST = {
+export type Person = 'elder' | 'woman' | 'boy' | 'sahrawi' | 'guerrab' | 'gnawa' | 'tea' | 'driver' | 'scooter';
+const CAST: Record<Person, Who> = {
   elder: {
     data: ELDER,
     cycle: cycle(1.2, 1.04),
@@ -45,9 +46,8 @@ const CAST = {
   tea: { data: TEA, cycle: cycle(4.8), looks: [{ robe: 0xe9dcc0, stripe: 0x7a5638, robe2: 0x4e6a57, stripe2: 0x2d4034 }, { robe: 0x9c5a3c, stripe: 0xe3cfa6, robe2: 0x3e5c8a, stripe2: 0xd6dde2 }] },
   driver: { data: DRIVER, cycle: cycle(2.1), looks: [{ robe: 0xd9c49c, stripe: 0x6e4a2e, scarf: 0xe38b1e }] },
   scooter: { data: SCOOTER, cycle: cycle(1), looks: [{ robe: 0xe9dcc0, stripe: 0x7a5638, body: 0x1f8a86, hair: 0x1c1512 }] },
-} satisfies Record<string, Who>;
+};
 
-export type Person = keyof typeof CAST;
 export const CYCLES = Object.fromEntries(Object.entries(CAST).map(([k, v]) => [k, v.cycle])) as Record<Person, Walk>;
 
 const geos = new Map<string, THREE.BufferGeometry>();
@@ -55,15 +55,8 @@ function geometry(who: Person, look: number) {
   const key = `${who}${look}`;
   let g = geos.get(key);
   if (!g) {
-    const w: Who = CAST[who];
-    g = moGeometry(w.data, { ...BASE, ...w.looks[look] });
-    // Every wardrobe of a person shares the decoded shape.
-    const first = look ? geometry(who, 0) : undefined;
-    if (first) {
-      for (const a of ['position', 'normal'] as const) g.setAttribute(a, first.attributes[a]);
-      g.setIndex(first.index);
-      g.morphAttributes = first.morphAttributes;
-    }
+    const w = CAST[who];
+    g = moGeometry(w.data, { ...BASE, ...w.looks[look] }, look ? geometry(who, 0) : undefined);
     geos.set(key, g);
   }
   return g;

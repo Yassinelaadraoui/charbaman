@@ -6,8 +6,10 @@ import type { Suit } from '../progression';
 import { maskTexture } from './models/decode';
 import { PARTICLES } from './particleTextures';
 import { driftClouds, skyExtras, SkyExtras, skylineBlocks } from './backdrop';
-import { asphaltTexture, blobTexture, glowTexture, paverTexture } from './surfaces';
-import { entityObject, flatten, flag, giantBottle, policeChaser, hasModelHouses, house, lamp, landmark, maple, modelHouse, palm, walkingKid, KID_CYCLE, zebra, manhole, teaTable, warmModels, bakedMap, fruitStall, chickens, busStop, oldMan, pigeons, seagull, dangerSign, animate, OLD_MAN_CYCLE, GULL_CYCLE, DONKEY_CYCLE, cat, CAT_CYCLE, spiceMarket } from './props';
+import { asphaltTexture, blobTexture, glowTexture, paverTexture, settsTexture } from './surfaces';
+import { decorKinds, decorProp, moroccanHouse, prop } from './morocco/city';
+import { CYCLES, person, type Person } from './morocco/people';
+import { entityObject, flatten, garland, giantBottle, policeChaser, landmark, zebra, manhole, warmModels, bakedMap, chickens, busStop, pigeons, seagull, dangerSign, animate, GULL_CYCLE, DONKEY_CYCLE, DRIVER_CYCLE, cat, CAT_CYCLE } from './props';
 
 // Engine space: x lateral, z forward along the street, y up.
 // Three space: the hero stays at the origin and runs toward -z, so world z = -(engineZ - s.z).
@@ -19,16 +21,15 @@ const DECOR_STEP = 7;
 const ROAD_STRIPS = 4; // curb L/R, road, centre dash
 const GROUND_STRIPS = 2; // pavement L/R
 
-// Pavement decor per city; maples line the streets in the cooler north.
-const DECOR: Record<string, string[]> = {
-  default: ['palm', 'lamp', 'lamp', 'flag'],
-  marrakech: ['palm', 'stall', 'lamp', 'spice', 'flag', 'stall'],
-  fes: ['maple', 'lamp', 'stall', 'spice', 'flag'],
-  tangier: ['maple', 'lamp', 'palm', 'flag'],
-  rabat: ['palm', 'lamp', 'lamp', 'flag'],
-  agadir: ['palm', 'palm', 'lamp', 'flag'],
-  chefchaouen: ['maple', 'lamp', 'flag', 'lamp'],
+const STALLS = new Set(['juice', 'spice', 'lanterns', 'pottery']);
+
+// Who you meet where: strollers on every pavement, and in some cities people who perform or sell on the spot.
+const STROLLERS: Record<string, Person[]> = {
+  default: ['woman', 'elder', 'boy', 'woman'],
+  marrakech: ['woman', 'elder', 'sahrawi', 'boy'],
+  agadir: ['woman', 'sahrawi', 'boy', 'elder'],
 };
+const PERFORMERS: Record<string, Person[]> = { marrakech: ['guerrab', 'gnawa'], fes: ['guerrab'], rabat: ['guerrab'], casablanca: ['gnawa'], agadir: ['gnawa'], tangier: ['gnawa'], safi: ['guerrab'] };
 
 const curvature = (z: number) => 0.0028 * Math.sin(z / 150 + 1.3) + 0.0013 * Math.sin(z / 61);
 const curveIntegral = (z: number) => -0.0028 * 150 * Math.cos(z / 150 + 1.3) - 0.0013 * 61 * Math.cos(z / 61);
@@ -64,6 +65,8 @@ export class GameRenderer {
   road: THREE.Mesh; // asphalt, kerbs and markings
   ground: THREE.Mesh; // paved pavements out to the houses and beyond
   blobMat: THREE.MeshBasicMaterial; // soft contact shadows under cars, carts and crates
+  private asphalt: THREE.Texture;
+  private setts: THREE.Texture; // the medinas are paved in stone
   sky: THREE.Mesh;
   skyline = new THREE.Group();
   extras?: SkyExtras; // sun or moon and stars, clouds
@@ -153,8 +156,10 @@ export class GameRenderer {
       this.scene.add(m);
       return m;
     };
+    this.asphalt = asphaltTexture();
+    this.setts = settsTexture();
     this.ground = ribbon(GROUND_STRIPS, paverTexture());
-    this.road = ribbon(ROAD_STRIPS, asphaltTexture());
+    this.road = ribbon(ROAD_STRIPS, this.asphalt);
 
     this.blobMat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.5, depthWrite: false });
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), this.blobMat);
@@ -288,6 +293,7 @@ export class GameRenderer {
     this.hemi.intensity = c.night ? 0.75 : 1.6;
     this.sun.intensity = c.night ? 0.55 : 1.6;
     this.sea.visible = !!c.sea;
+    (this.road.material as THREE.MeshBasicMaterial).map = c.setts ? this.setts : this.asphalt;
     if (c.sea) (this.sea.material as THREE.MeshBasicMaterial).color = color(c.sea);
 
     // Rebuild the skyline for this city: a ring of far blocks plus landmarks.
@@ -356,11 +362,11 @@ export class GameRenderer {
   // At night each street lamp gets a warm halo round its lantern.
   private glowMat?: THREE.SpriteMaterial;
   private litLamp(c: City) {
-    const l = lamp();
+    const l = prop(c, 'LAMP');
     if (!c.night) return l;
     this.glowMat ??= new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffc46b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 });
     const halo = new THREE.Sprite(this.glowMat);
-    halo.position.set(-1.2, 4.2, 0);
+    halo.position.set(0, 3.55, 1.2);
     halo.scale.setScalar(2.4);
     l.add(halo);
     return l;
@@ -497,6 +503,8 @@ export class GameRenderer {
         o.rotation.y = 0; // plods toward you
         const dk = o.getObjectByName('donkey');
         if (dk) animate(dk, ((t + e.id * 0.3) / DONKEY_CYCLE.seconds) * DONKEY_CYCLE.poses); // plodding
+        const dr = o.getObjectByName('driver');
+        if (dr) animate(dr, (t / DRIVER_CYCLE.seconds) * DRIVER_CYCLE.poses);
       }
       const spin = o.getObjectByName('spin');
       if (spin) {
@@ -509,11 +517,12 @@ export class GameRenderer {
     for (let i = Math.floor((s.z - camBack) / DECOR_STEP); i * DECOR_STEP < s.z + DECOR_D; i++) {
       const d = i * DECOR_STEP - s.z;
       // A zebra crossing every so often (never under the chase's danger signs), and manhole covers.
-      if (i % 17 === 5) this.use(`zb${i}`, () => zebra(c)).position.set(bend(d), 0, -d);
+      if (i % 17 === 5 && !c.setts) this.use(`zb${i}`, () => zebra(c)).position.set(bend(d), 0, -d);
       else if (hash(i * 11 + 5) < 0.18) {
         const x = (hash(i * 19) - 0.5) * 3.6;
         this.use(`mh${i}`, manhole).position.set(x + bend(d), 0, -d);
       }
+      if (i % 9 === 2) this.use(`ga${i}`, garland).position.set(bend(d + 3.5), 0, -(d + 3.5));
       for (const side of [-1, 1]) {
         const r = hash(i * 2 + (side > 0 ? 1 : 0));
         const r2 = hash(i * 7 + (side > 0 ? 3 : 5));
@@ -521,52 +530,57 @@ export class GameRenderer {
         const slotZ = i * DECOR_STEP;
         // Skull-and-crossbones signs line the last stretch before the giant Charba comes rolling.
         const warn = s.mode === 'stage' && slotZ > chaseStart(s) - 70 && slotZ < chaseStart(s) - 4 && ((i + (side > 0 ? 1 : 0)) & 1) === 0;
-        const kinds = DECOR[c.id] ?? DECOR.default;
+        const kinds = decorKinds(c);
         const kind = kinds[Math.floor(r * kinds.length)];
-        const shelter = !warn && r3 < 0.07 && kind !== 'spice';
-        const clear = !shelter && kind !== 'spice' && !this.lite; // room on the pavement for small props
-        const variant = Math.floor(r * 6);
-        if (hasModelHouses(c) && r2 < 0.6) {
-          // Facade on the pavement line, the rest of the house behind it.
-          const h = this.use(`m${i}${side}`, () => {
-            const mh = modelHouse(c, variant, side);
-            mh.obj.userData.depth = mh.depth;
-            return mh.obj;
-          });
-          h.position.set(side * (ROAD_HALF + 3.4 + h.userData.depth / 2) + bend(d), 0, -d);
-        } else {
-          const h = this.use(`h${i}${side}`, () => house(c, variant, side));
-          h.position.set(side * (ROAD_HALF + 5.4) + bend(d), 0, -d);
-        }
+        const stall = STALLS.has(kind);
+        const faceStreet = -side * (Math.PI / 2);
+        const shelter = !warn && r3 < 0.07 && !stall && !c.setts;
+        const clear = !shelter && !stall && !this.lite; // room on the pavement for small props
+        const h = this.use(`h${i}${side}`, () => moroccanHouse(c, Math.floor(hash(i * 23 + (side > 0 ? 9 : 4)) * 997)));
+        h.position.set(side * (ROAD_HALF + 3.4) + bend(d), 0, -d);
+        h.rotation.y = faceStreet;
         // People going about their day on the pavement, some coming toward you, some walking the same way.
         // Each sets off from where he was when he came into view.
-        const walker = (key: string, make: () => THREE.Object3D, cycle: { poses: number; seconds: number; speed: number }, lane: number, dz: number) => {
+        const walker = (key: string, who: Person, seed: number, lane: number, dz: number) => {
+          const cycle = CYCLES[who];
           const dir = hash(i * 31 + (side > 0 ? 7 : 3) + key.length) < 0.6 ? 1 : -1;
-          const o = this.use(key, () => Object.assign(make(), { userData: { born: t } }));
+          const o = this.use(key, () => Object.assign(person(who, seed), { userData: { born: t } }));
           const walked = t - o.userData.born;
           const dd = d + dz - dir * walked * cycle.speed;
           o.position.set(side * (ROAD_HALF + lane) + bend(dd), 0, -dd);
           o.rotation.y = dir > 0 ? 0 : Math.PI;
           animate(o, (walked / cycle.seconds) * cycle.poses);
         };
-        if (r2 > 0.8 && clear) walker(`k${i}${side}`, walkingKid, KID_CYCLE, 1.0 + hash(i * 5 + 1) * 0.6, -3);
-        const p = this.use(`d${i}${side}`, () =>
-          kind === 'palm' ? palm() : kind === 'lamp' ? this.litLamp(c) : kind === 'maple' ? maple() : kind === 'stall' ? fruitStall(side) : kind === 'spice' ? spiceMarket() : flag(),
-        );
-        p.position.set(side * (ROAD_HALF + (kind === 'stall' ? 1.9 : kind === 'spice' ? 2.1 : 1.3)) + bend(d), 0, -d);
-        if (kind === 'flag') p.rotation.y = side > 0 ? Math.PI : 0;
-        if (kind === 'lamp') p.rotation.y = side > 0 ? 0 : Math.PI; // arm over the road
+        // Someone who stays put, turned to the street.
+        const standing = (key: string, who: Person, out: number, dz: number) => {
+          const o = this.use(key, () => person(who, i));
+          o.position.set(side * (ROAD_HALF + out) + bend(d + dz), 0, -(d + dz));
+          o.rotation.y = faceStreet * 0.75;
+          animate(o, ((t + i * 0.37) / CYCLES[who].seconds) * CYCLES[who].poses);
+        };
+        const folk = STROLLERS[c.id] ?? STROLLERS.default;
+        const pick = (k: number) => folk[Math.floor(hash(i * 41 + k + side) * folk.length)];
+        if (!this.lite) {
+          if (r2 > 0.78) walker(`k${i}${side}`, pick(1), i, 0.75 + hash(i * 5 + 1) * 0.2, -3);
+          if (r3 > 0.07 && r3 < 0.2) walker(`om${i}${side}`, pick(2), i + 1, 0.7 + hash(i * 3 + 2) * 0.2, 1);
+          const acts = PERFORMERS[c.id];
+          if (acts && r3 > 0.42 && r3 < 0.52) standing(`pf${i}${side}`, acts[Math.abs(i) % acts.length], 0.95, 2.6);
+        }
+        const p = this.use(`d${i}${side}`, () => (kind === 'lamp' ? this.litLamp(c) : prop(c, decorProp(kind))));
+        p.position.set(side * (ROAD_HALF + (kind === 'spice' ? 2.2 : stall ? 2.0 : kind === 'argan' ? 1.8 : kind === 'orange' ? 1.5 : 1.3)) + bend(d), 0, -d);
+        if (kind === 'flag') {
+          p.rotation.y = side > 0 ? 0 : Math.PI; // flies over the pavement
+          animate(p, t * 7 + i);
+        } else if (kind === 'lamp' || stall) p.rotation.y = faceStreet; // the lamp's arm reaches over the road
+        else p.rotation.y = r3 * 6.28; // no two trees alike
         // Chickens wander the pavement here and there.
         if (r2 > 0.62 && r2 < 0.72 && clear) {
           const ch = this.use(`c${i}${side}`, () => chickens(i));
           ch.position.set(side * (ROAD_HALF + 1.9) + bend(d - 1.5), 0, -(d - 1.5));
           ch.children.forEach((h, k) => animate(h, t * 6 + k * 3.1 + i, false)); // head down, peck, head up
         }
-        // A tea table on the pavement here and there.
-        if (r2 > 0.5 && r2 < 0.62 && clear) {
-          const tt = this.use(`t${i}${side}`, () => teaTable());
-          tt.position.set(side * (ROAD_HALF + 2.3) + bend(d + 2.5), 0, -(d + 2.5));
-        }
+        // Two friends over a pot of mint tea here and there.
+        if (r2 > 0.5 && r2 < 0.62 && clear) standing(`t${i}${side}`, 'tea', 2.3, 2.5);
         if (shelter) {
           const bs = this.use(`bs${i}${side}`, () => busStop(side));
           bs.position.set(side * (ROAD_HALF + 2.2) + bend(d + 3), 0, -(d + 3));
@@ -575,9 +589,8 @@ export class GameRenderer {
           const ds = this.use(`ds${i}${side}`, () => dangerSign(side));
           ds.position.set(side * (ROAD_HALF + 0.75) + bend(d + 1), 0, -(d + 1));
         }
-        if (r3 > 0.07 && r3 < 0.15 && !this.lite) walker(`om${i}${side}`, oldMan, OLD_MAN_CYCLE, 0.8 + hash(i * 3 + 2) * 0.5, 1);
         // Now and then a cat pads along the foot of the houses.
-        if (r3 > 0.25 && r3 < 0.32 && clear) {
+        if (r3 > 0.28 && r3 < 0.35 && clear) {
           const ct = this.use(`ct${i}${side}`, () => {
             const o = cat(i * 3 + (side > 0 ? 1 : 0));
             o.userData.born = t;
@@ -589,7 +602,7 @@ export class GameRenderer {
           animate(ct, (walked / CAT_CYCLE.seconds) * CAT_CYCLE.poses);
         }
         // Pigeons bob about on the pavement.
-        if (r3 > 0.15 && r3 < 0.25 && clear) {
+        if (r3 > 0.2 && r3 < 0.28 && clear) {
           const pg = this.use(`pg${i}${side}`, () => pigeons(i));
           pg.position.set(side * (ROAD_HALF + 1.7) + bend(d + 4.5), 0, -(d + 4.5));
           pg.children.forEach((h, k) => animate(h, t * 9 + k * 2.7 + i, false)); // a bob every ~0.9 s
@@ -686,7 +699,7 @@ export class GameRenderer {
       };
       return { quad, done, segs: pos.length / 18 / (mesh === this.road ? ROAD_STRIPS : GROUND_STRIPS) };
     };
-    const gw = writer(this.ground, 1, 1);
+    const gw = writer(this.ground, 1.5, 1.5);
     // Asphalt tiles span the road (6 m) so the tyre tracks line up with the lanes.
     const rw = writer(this.road, ROAD_HALF * 2, ROAD_HALF * 2);
     for (let n = 0; n < gw.segs; n++) {
@@ -706,7 +719,7 @@ export class GameRenderer {
       rw.quad(ROAD_HALF, ROAD_HALF + CURB, ba, bb, za, zb, wa, wb, curb[alt], 0.03);
       rw.quad(-ROAD_HALF, ROAD_HALF, ba, bb, za, zb, wa, wb, road[alt]);
       // centre dash on every other segment (a zero-width quad otherwise)
-      const dw = alt ? 0.08 : 0;
+      const dw = alt && !c.setts ? 0.08 : 0;
       rw.quad(-dw, dw, ba, bb, za - 0.4, zb + 0.4, wa, wb, line, 0.02);
     }
     gw.done();

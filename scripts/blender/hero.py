@@ -3,6 +3,7 @@ trousers, yellow babouches, a red fez, shades and a proper moustache. Writes src
 art/charbaman.blend.
 
   blender -b --python scripts/blender/hero.py -- [--preview DIR] [--only-preview]
+  blender -b --python scripts/blender/hero.py -- --art        (the menu and shop pictures in assets/)
 """
 import os
 import sys
@@ -191,6 +192,8 @@ def main():
         preview(parts, aos, B, argv[argv.index('--preview') + 1])
     if '--only-preview' in argv:
         return
+    if '--art' in argv:
+        return art(parts, aos, B)
     names = list(B)
     mesh = pack(parts, aos, bones=names)
     mesh['bones'] = [[names.index(q) if q else -1, *[round(float(x), 4) for x in to_three((V(*h) - (V(*B[q][1]) if q else 0)).reshape(1, 3))[0]]] for q, h in B.values()]
@@ -225,6 +228,84 @@ def main():
     studio((0, 0, 0.95), 5, 25)
     os.makedirs(os.path.join(ROOT, 'art'), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/charbaman.blend'), compress=True)
+
+
+def toast():
+    """The poster: a fresh Charba held up to you, fist on the hip."""
+    return {'pel': (-0.035, 0, -0.02), 'pelR': (0, -6, 5), 'spine': (-5, 8, -7), 'head': (-4, 4, 6),
+            'legL': {'to': (-0.15, 0.02, 0.08)}, 'legR': {'to': (0.2, -0.1, 0.08)}, 'turnL': -16, 'turnR': 26,
+            'armR': {'to': (0.37, -0.36, 1.5), 'pole': (0.9, 0.1, -0.6), 'in': 'chest'}, 'armL': {'to': (-0.21, -0.05, 0.94), 'pole': (-1, 0.35, 0.1), 'in': 'chest'}, 'hood': -4, 'tassel': 14}
+
+
+# The outfits of src/game/progression.ts: cloth, then the braid (and babouches) if it changes.
+SUITS = {'classic': None, 'mint': ('#2EC4B6', None), 'majorelle': ('#2D55E6', '#FFD23F'), 'sahara': ('#D6A05C', '#78421E'), 'zellige': ('#1D7A46', '#FFFFFF'), 'royal': ('#AA1428', '#FFD23F'), 'midnight': ('#1E2030', '#FF7A00')}
+
+
+def dressed(suit):
+    """The same rule as palette() in src/game/three/hero.ts."""
+    c = dict(COLORS)
+    if suit:
+        main, trim = suit
+        rgb = [int(main[i:i + 2], 16) for i in (1, 3, 5)]
+        c.update(suit=main, stripe='#%02X%02X%02X' % tuple(int(x + (255 - x) * 0.4) for x in rgb), inner='#%02X%02X%02X' % tuple(int(x * 0.7) for x in rgb))
+        if trim:
+            c.update(stripe=trim, gold=trim, shine=trim, shoe=trim, star=main)
+    return c
+
+
+def sticker(path, rim):
+    """Puts a cream rim round a render with a transparent ground, and crops it."""
+    im = bpy.data.images.load(path)
+    w, h = im.size
+    px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
+    a = px[..., 3]
+    big = np.zeros_like(a)
+    for dy in range(-rim - 1, rim + 2):
+        for dx in range(-rim - 1, rim + 2):
+            k = min(1.0, max(0.0, rim + 0.5 - math.hypot(dx, dy)))
+            if k:
+                big = np.maximum(big, np.roll(a, (dy, dx), (0, 1)) * k)
+    rgb = px[..., :3] * a[..., None] + np.array([1.0, 0.955, 0.9], np.float32) * (1 - a[..., None])
+    ys, xs = np.where(big > 0.01)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    out = np.dstack([rgb, big])[y0:y1, x0:x1]
+    bpy.data.images.remove(im)
+    n = bpy.data.images.new('out', int(x1 - x0), int(y1 - y0), alpha=True)
+    n.pixels = out.ravel()
+    n.filepath_raw, n.file_format = path, 'PNG'
+    n.save()
+    print(os.path.basename(path), n.size[:])
+
+
+def art(parts, aos, B):
+    """assets/charbaman.png for the menus, and assets/suits/*.png for the shop."""
+    R, P = solve(toast(), SEGS, 0.0)
+    posed = []
+    for q, v in zip(parts, skin(parts, R, P, B)):
+        c = q.copy()
+        c.v, c.w = v, None
+        posed.append(c)
+    hand = P['handR'] + np.asarray(R['handR']) @ V(0, -0.02, -0.085)
+    prof = [(0.001, -0.15), (0.062, -0.15), (0.066, -0.13), (0.066, -0.06), (0.067, -0.06), (0.067, 0.05), (0.066, 0.05), (0.062, 0.1), (0.026, 0.17), (0.026, 0.2), (0.034, 0.2), (0.034, 0.235), (0.001, 0.235)]
+    bottle = lathe(prof, 20, lambda i, j: 'gold' if i >= 9 else 'label' if 3 <= i <= 5 else 'juice')
+    bottle.rot('y', 10).move(*hand)
+    posed.append(bottle)
+    allao = list(aos) + [1.0] * len(bottle.v)
+    sc = bpy.context.scene
+    sc.render.film_transparent = True
+    os.makedirs(os.path.join(ROOT, 'assets/suits'), exist_ok=True)
+    for name, suit in SUITS.items():
+        colors = {**dressed(suit), 'juice': '#FF8A14', 'label': '#FFF4E6'}
+        for path, size, rim in ([('assets/charbaman.png', (900, 1100), 9)] if name == 'classic' else []) + [(f'assets/suits/{name}.png', (340, 420), 3)]:
+            ob = to_object('p', posed, colors, allao)
+            ob.data.materials.append(vcol_material())
+            studio((0.05, 0, 0.96), 5.4, 8, 0.06, 78, size, '#fff0dc')
+            sc.world.node_tree.nodes['Background'].inputs[1].default_value = 0.75
+            bpy.data.objects['sun'].rotation_euler = (0.9, 0.1, 0.45)
+            p = os.path.join(ROOT, path)
+            render(p)
+            bpy.data.objects.remove(ob)
+            sticker(p, rim)
 
 
 def preview(parts, aos, B, out):

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { base64ToBytes } from '../models/decode';
 import type { MoMesh } from './types';
 
+export const u8 = base64ToBytes;
 export const u16 = (s: string) => {
   const b = base64ToBytes(s);
   return new Uint16Array(b.buffer, b.byteOffset, b.length >> 1);
@@ -43,8 +44,17 @@ export function paintGeometry(g: THREE.BufferGeometry, m: MoMesh, palette: Palet
   g.setAttribute('color', col);
 }
 
-export function moGeometry(m: MoMesh, palette: Palette) {
+// `shape`: the same model decoded before, in other colours; everything but the colours is shared with it.
+export function moGeometry(m: MoMesh, palette: Palette, shape?: THREE.BufferGeometry) {
   const g = new THREE.BufferGeometry();
+  if (shape) {
+    for (const a of ['position', 'normal', 'uv']) if (shape.attributes[a]) g.setAttribute(a, shape.attributes[a]);
+    g.setIndex(shape.index);
+    g.morphAttributes = shape.morphAttributes;
+    g.boundingSphere = shape.boundingSphere!.clone();
+    paintGeometry(g, m, palette);
+    return g;
+  }
   g.setAttribute('position', new THREE.BufferAttribute(positions(m, m.pos), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(normals(m.nor), 3));
   if (m.uv) {

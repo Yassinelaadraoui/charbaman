@@ -1,37 +1,21 @@
 import * as THREE from 'three';
-import type { City, Landmark } from '../cities';
+import { CITIES, type City, type Landmark } from '../cities';
 import type { Entity } from '../engine';
 import { TAXI_PARTS } from './taxiMesh';
 import type { BakedModel } from './models/types';
-import { bakedGeometry, bakedPositions, bakedTexture, posedGeometry } from './models/decode';
+import { bakedGeometry, bakedTexture } from './models/decode';
+import { atlasMaterial, cityJobs, moroccanLandmark, prop } from './morocco/city';
+import { CYCLES, peopleJobs, person } from './morocco/people';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { APPLE_BOX } from './models/appleBox';
 import { BANKNOTE } from './models/banknote';
-import { BOY } from './models/boy';
 import { BUS_STOP } from './models/busStop';
 import { CHICKEN } from './models/chicken';
 import { DONKEY } from './models/donkey';
-import { FRUIT_STALL } from './models/fruitStall';
-import { MAJMAR } from './models/majmar';
 import { MINE_SIGN } from './models/mineSign';
-import { OLD_MAN } from './models/oldMan';
 import { TAGINE } from './models/tagine';
-import { SPICE_MARKET } from './models/spiceMarket';
 import { JUICE_BOTTLE } from './models/juiceBottle';
-import { MAPLE_TREE } from './models/mapleTree';
-import { PALM_TREE } from './models/palmTree';
-import { TEA_TABLE } from './models/teaTable';
-import { CITY_GATE } from './models/cityGate';
 import { DACIA } from './models/dacia';
-import { DERBY_HOUSE } from './models/derbyHouse';
-import { HASSAN_MOSQUE } from './models/hassanMosque';
-import { HASSAN_TOWER } from './models/hassanTower';
-import { MIXED_FACADE } from './models/mixedFacade';
-import { MOROCCO_HOUSE } from './models/moroccoHouse';
-import { OLD_HOUSE } from './models/oldHouse';
 import { POLICE_CAR } from './models/policeCar';
-import { POPULAR_HOUSE } from './models/popularHouse';
-import { RAMPARTS } from './models/ramparts';
 
 // Low-poly, flat-shaded props in the spirit of the PS1 original.
 // Geometries and materials are shared and cached so pooled objects are cheap.
@@ -120,6 +104,7 @@ export function flatten(root: THREE.Object3D): THREE.Object3D {
       !Array.isArray(material) &&
       (material.type === 'MeshLambertMaterial' || material.type === 'MeshBasicMaterial') &&
       !material.map &&
+      !material.vertexColors &&
       !material.transparent &&
       !m.morphTargetInfluences;
     if (o !== root && (o.name || o.userData.animate || (m.isMesh && !plain))) {
@@ -160,7 +145,7 @@ export function flatten(root: THREE.Object3D): THREE.Object3D {
 const bakedMats = new Map<string, THREE.Material>();
 
 // People and animals get smooth normals; everything else keeps flat PS1 facets.
-const SMOOTH = new Set(['boy', 'chicken', 'donkey', 'oldman']);
+const SMOOTH = new Set(['chicken', 'donkey']);
 
 // Decoding an atlas (pure-JS JPEG) is the slow part of building a model, so each atlas is decoded once and
 // shared by every model key that uses it unpainted (the police car and the chaser van, the two bottles).
@@ -220,7 +205,6 @@ export function animate(o: THREE.Object3D, phase: number, loop = true) {
 }
 
 const ORANGE = 0xff7a00;
-const ORANGE_DEEP = 0xe85d04;
 const GOLD = 0xffd23f;
 const WHITE = 0xffffff;
 
@@ -232,35 +216,6 @@ export function charbaBottle(scale = 1) {
   g.add(cyl(0.05, 0.05, 0.12, 8, ORANGE, 0, 0.62));
   g.add(cyl(0.065, 0.065, 0.05, 8, GOLD, 0, 0.7));
   g.scale.setScalar(scale);
-  return g;
-}
-
-// In Safi, the pottery capital, the jump obstacles are stacks of glazed pots instead of crates.
-function build_pots(e: Entity) {
-  const g = new THREE.Group();
-  const n = Math.max(2, Math.round(e.w * 2.5));
-  const step = (e.w * 2) / n;
-  for (let i = 0; i < n; i++) {
-    const x = -e.w + step * (i + 0.5);
-    const glaze = [0x2e7d32, 0x1565c0, 0xb5562c][i % 3];
-    g.add(cyl(step * 0.32, step * 0.42, e.h * 0.75, 10, glaze, x, e.h * 0.375));
-    g.add(cyl(step * 0.2, step * 0.3, e.h * 0.25, 10, 0xb5562c, x, e.h * 0.875));
-    g.add(cyl(step * 0.26, step * 0.26, 0.05, 10, 0xf3e9da, x, e.h * 0.55));
-  }
-  return g;
-}
-
-function build_awning(e: Entity, c: City) {
-  const g = new THREE.Group();
-  const H = e.y + e.h;
-  g.add(box(0.14, H, 0.14, 0x5c3a1e, -e.w - 0.1, H / 2));
-  g.add(box(0.14, H, 0.14, 0x5c3a1e, e.w + 0.1, H / 2));
-  const stripes = 8;
-  const sw = (e.w * 2) / stripes;
-  for (let i = 0; i < stripes; i++) {
-    g.add(box(sw, e.h, 0.12, i % 2 ? WHITE : c.accent, -e.w + sw * (i + 0.5), e.y + e.h / 2));
-  }
-  g.add(box(1.8, 0.45, 0.14, ORANGE, 0, e.y + e.h * 0.55, 0.05));
   return g;
 }
 
@@ -347,180 +302,49 @@ function build_taxi(c: City) {
   return g;
 }
 
-function build_scooter() {
-  // A little moped, the kind every Moroccan medina is full of, with a helmeted rider. Faces +z.
-  const g = new THREE.Group();
-  const BODY = 0x2a9d8f;
-  const wheel = (z: number) => {
-    const tyre = cyl(0.24, 0.24, 0.1, 12, 0x161616, 0, 0.24, z);
-    tyre.rotation.z = Math.PI / 2;
-    const hub = cyl(0.12, 0.12, 0.11, 8, 0xb0b6bb, 0, 0.24, z);
-    hub.rotation.z = Math.PI / 2;
-    g.add(tyre, hub);
-  };
-  wheel(0.62);
-  wheel(-0.6);
-  g.add(box(0.36, 0.12, 0.9, 0x333333, 0, 0.36, 0)); // floorboard
-  g.add(box(0.42, 0.42, 0.62, BODY, 0, 0.62, -0.38)); // rear body over the engine
-  g.add(box(0.36, 0.1, 0.58, 0x1b1b1b, 0, 0.88, -0.34)); // seat
-  g.add(box(0.4, 0.22, 0.3, BODY, 0, 0.42, 0.62)); // front mudguard
-  const stem = box(0.12, 0.85, 0.14, BODY, 0, 0.88, 0.5);
-  stem.rotation.x = -0.25;
-  g.add(stem);
-  g.add(box(0.62, 0.06, 0.06, 0x222222, 0, 1.28, 0.42)); // handlebars
-  g.add(box(0.22, 0.16, 0.08, 0xfff3b0, 0, 1.12, 0.6)); // headlight
-  g.add(box(0.3, 0.26, 0.3, 0x8d6e63, 0, 1.0, -0.82)); // a crate of bread on the rack
-  // Rider: jacket, jeans, arms to the bars, and a helmet.
-  g.add(box(0.42, 0.55, 0.3, 0x3a5a40, 0, 1.22, -0.25)); // torso
-  for (const sx of [-1, 1]) {
-    const thigh = box(0.15, 0.15, 0.42, 0x2f4b7c, sx * 0.12, 0.95, -0.08);
-    g.add(thigh);
-    g.add(box(0.14, 0.42, 0.14, 0x2f4b7c, sx * 0.13, 0.66, 0.12)); // shin
-    g.add(box(0.15, 0.08, 0.24, 0x2b2b2b, sx * 0.13, 0.44, 0.18)); // foot on the board
-    const arm = box(0.11, 0.11, 0.55, 0x3a5a40, sx * 0.24, 1.3, 0.1);
-    arm.rotation.x = 0.25;
-    g.add(arm);
-  }
-  g.add(box(0.2, 0.22, 0.2, 0xc68a5a, 0, 1.6, -0.22)); // face
-  g.add(sphere(0.19, 0xe63946, 0, 1.72, -0.25, 10)); // helmet
-  g.add(box(0.3, 0.07, 0.1, 0x1a1a1a, 0, 1.64, -0.08)); // visor
-  return g;
-}
-
 // The donkey's walk: 8 poses of a 1.07 s cycle.
 export const DONKEY_CYCLE = { poses: 8, seconds: 1.0667 };
 
-// A donkey pulling a fruit cart down the street toward you, an old man on the bench holding the reins.
+// A donkey pulling a fruit cart down the street toward you, its driver on the bench with the reins.
 // Faces +z (toward the player); about 3.6 m from the donkey's nose to the tailboard.
-function donkeyCart() {
+function donkeyCart(c: City) {
   const g = new THREE.Group();
   const donkey = model('donkey', DONKEY, { length: 1.9 });
   donkey.rotation.y = -Math.PI / 2; // the model faces +x
   donkey.position.z = 0.95;
   donkey.name = 'donkey';
-  g.add(donkey);
-  g.add(flat('fruitcart', buildFruitCart));
-  const driver = model('oldman', OLD_MAN, { height: 1.7 });
-  driver.geometry = geo('oldman-seated', seatedOldMan);
-  driver.morphTargetInfluences = undefined;
-  driver.position.set(0, 0.88 - 0.88 * driver.scale.y, -0.55); // hips on the bench
-  g.add(driver);
+  const driver = person('driver');
+  driver.position.set(0, 0.88, -0.43); // on the bench
+  driver.name = 'driver';
+  g.add(donkey, prop(c, 'CART'), driver);
   return g;
 }
+export const DRIVER_CYCLE = CYCLES.driver;
 
-function buildFruitCart() {
-  const g = new THREE.Group();
-  const WOOD = 0x8b5a2b;
-  const WOOD_DARK = 0x5c3a1e;
-  const CZ = -1.05; // cart centre
-  // Bed, slatted sides and tailboard.
-  g.add(box(1.4, 0.1, 1.5, WOOD_DARK, 0, 0.72, CZ));
-  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) g.add(box(0.05, 0.1, 1.5, k % 2 ? WOOD : 0xa0703c, sx * 0.68, 0.83 + k * 0.12, CZ));
-  for (let k = 0; k < 3; k++) g.add(box(1.4, 0.1, 0.05, k % 2 ? WOOD : 0xa0703c, 0, 0.83 + k * 0.12, CZ - 0.74));
-  g.add(box(1.4, 0.08, 0.32, 0xa0703c, 0, 0.84, CZ + 0.62)); // driver's bench
-  // Shafts out to the donkey's harness, and the axle.
-  for (const sx of [-1, 1]) {
-    const shaft = box(0.07, 0.07, 1.9, WOOD_DARK, sx * 0.34, 0.86, 0.15);
-    shaft.rotation.x = -0.08;
-    g.add(shaft);
-  }
-  g.add(box(0.75, 0.12, 0.12, 0x3a2a1a, 0, 0.98, 0.95)); // yoke across the donkey's back
-  g.add(cyl(0.04, 0.04, 1.75, 6, 0x3a3a3a, 0, 0.45, CZ).rotateZ(Math.PI / 2));
-  // Big spoked wheels.
-  for (const sx of [-1, 1]) {
-    const x = sx * 0.85;
-    const rim = cyl(0.45, 0.45, 0.07, 14, 0x3e2723, x, 0.45, CZ);
-    rim.rotation.z = Math.PI / 2;
-    const inner = cyl(0.37, 0.37, 0.075, 14, 0x6b4a2b, x, 0.45, CZ);
-    inner.rotation.z = Math.PI / 2;
-    g.add(rim, inner);
-    for (let k = 0; k < 4; k++) {
-      const spoke = box(0.085, 0.8, 0.05, 0x3e2723, x, 0.45, CZ);
-      spoke.rotation.x = (k * Math.PI) / 4;
-      g.add(spoke);
-    }
-    g.add(cyl(0.09, 0.09, 0.1, 8, 0x2a2a2a, x, 0.45, CZ).rotateZ(Math.PI / 2));
-  }
-  // The load: a heap of oranges, green melons, and a crate of apples at the back.
-  const fruit = (r: number, color: number, x: number, y: number, z: number, sy = 1) => {
-    const f = sphere(r, color, x, y, z, 7);
-    f.scale.y = sy;
-    g.add(f);
-  };
-  for (let row = 0; row < 3; row++)
-    for (let k = 0; k < 5 - row; k++) fruit(0.11, k % 3 === 1 ? 0xff9500 : 0xff7a00, -0.48 + row * 0.12 + k * 0.24, 0.88 + row * 0.17, CZ + 0.15 - row * 0.05);
-  for (const [x, z] of [[-0.35, CZ - 0.35], [0.05, CZ - 0.42], [0.42, CZ - 0.3]]) fruit(0.21, 0x2d6a2f, x, 0.98, z, 0.85);
-  fruit(0.18, 0x3d8b3d, -0.12, 1.25, CZ - 0.35, 0.85);
-  g.add(box(0.5, 0.3, 0.38, 0xc49a6c, 0.3, 0.92, CZ + 0.4));
-  for (let k = 0; k < 4; k++) fruit(0.08, 0xc1272d, 0.18 + (k % 2) * 0.22, 1.11, CZ + 0.32 + Math.floor(k / 2) * 0.17);
-  return g;
+// Obstacles as wide as the road; modelled for the standard 6 m.
+function across(e: Entity, c: City, name: 'CRATES' | 'POTROW' | 'BEAM' | 'CHECKPOINT' | 'FINISH') {
+  const o = prop(c, name);
+  o.scale.x = e.w / 3;
+  return o;
 }
 
-// The strolling old man, sat down: from the walk frame with his feet closest together, his legs fold at the
-// hips (thighs forward along +z) and at the knees (shins down). Model space: hips y 0.88, knees y 0.46.
-function seatedOldMan() {
-  let best = -1;
-  let spread = Infinity;
-  for (let f = -1; f < (OLD_MAN.frames?.length ?? 0); f++) {
-    const p = bakedPositions(OLD_MAN, f);
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (let i = 0; i < p.length; i += 3) {
-      if (p[i + 1] >= 0.2) continue;
-      lo = Math.min(lo, p[i + 2]);
-      hi = Math.max(hi, p[i + 2]);
-    }
-    if (hi - lo < spread) {
-      spread = hi - lo;
-      best = f;
-    }
-  }
-  const HIP = 0.88;
-  const KNEE = 0.46;
-  const rot = (y: number, z: number, py: number, pz: number, th: number): [number, number] => {
-    const ry = y - py;
-    const rz = z - pz;
-    return [py + ry * Math.cos(th) - rz * Math.sin(th), pz + ry * Math.sin(th) + rz * Math.cos(th)];
-  };
-  const sit = (base: Float32Array) => {
-    const out = new Float32Array(base);
-    for (let i = 0; i < out.length; i += 3) {
-      let y = out[i + 1];
-      let z = out[i + 2];
-      if (y >= HIP) continue;
-      const knee = smoothstep(KNEE + 0.05, KNEE - 0.05, y); // 1 for the shin, 0 for the thigh
-      [y, z] = rot(y, z, KNEE, 0, (Math.PI / 2) * knee);
-      const hip = smoothstep(HIP + 0.02, HIP - 0.08, out[i + 1]);
-      [y, z] = rot(y, z, HIP, 0, (-Math.PI / 2) * hip);
-      out[i + 1] = y;
-      out[i + 2] = z;
-    }
-    return out;
-  };
-  return posedGeometry(OLD_MAN, 1, sit, true, best);
-}
-
-
-function build_arch(e: Entity, finish: boolean) {
+// The checkpoint: a tiled arch with a gold khatam, the eight-pointed star, turning in it until you run through.
+function checkpoint(e: Entity, c: City) {
   const g = new THREE.Group();
-  const H = e.h;
-  g.add(box(0.3, H, 0.3, ORANGE_DEEP, -e.w - 0.3, H / 2));
-  g.add(box(0.3, H, 0.3, ORANGE_DEEP, e.w + 0.3, H / 2));
-  if (finish) {
-    const n = 12;
-    const cw = (e.w * 2 + 0.9) / n;
-    for (let i = 0; i < n; i++) {
-      g.add(box(cw, 0.35, 0.2, i % 2 ? 0x111111 : WHITE, -e.w - 0.45 + cw * (i + 0.5), H - 0.2));
-      g.add(box(cw, 0.35, 0.2, i % 2 ? WHITE : 0x111111, -e.w - 0.45 + cw * (i + 0.5), H - 0.55));
+  g.add(across(e, c, 'CHECKPOINT'));
+  const star = flat('khatam', () => {
+    const k = new THREE.Group();
+    for (const a of [0, Math.PI / 4]) {
+      const b = box(0.46, 0.46, 0.1, GOLD);
+      b.rotation.z = a;
+      k.add(b);
     }
-  } else {
-    g.add(box(e.w * 2 + 0.9, 0.7, 0.25, ORANGE, 0, H - 0.35));
-    g.add(box(e.w * 2 + 0.9, 0.08, 0.27, GOLD, 0, H - 0.72));
-    const star = box(0.5, 0.5, 0.12, GOLD, 0, H - 1.3);
-    star.rotation.z = Math.PI / 4;
-    star.name = 'spin';
-    g.add(star);
-  }
+    k.add(box(0.2, 0.2, 0.14, ORANGE));
+    return k;
+  });
+  star.name = 'spin';
+  star.position.y = 3.3;
+  g.add(star);
   return g;
 }
 
@@ -530,11 +354,8 @@ export function tajinePickup(width = 0.6) {
   return g;
 }
 
-function build_skatePickup() {
-  const g = new THREE.Group();
-  g.add(box(0.34, 0.05, 1.0, ORANGE, 0, 0.12));
-  g.add(box(0.34, 0.02, 0.96, GOLD, 0, 0.155));
-  return g;
+export function skateboard(c: City = CITIES[0]) {
+  return prop(c, 'BOARD');
 }
 
 // Power-up: a red horseshoe magnet with silver tips, standing up so it reads from behind.
@@ -586,45 +407,30 @@ function cash() {
   return g;
 }
 
-// Jump obstacle: a row of apple crates across the street.
-function appleCrates(e: Entity) {
-  const g = new THREE.Group();
-  const n = Math.max(1, Math.round(e.w / 1.5));
-  const cw = (e.w * 2) / n;
-  for (let i = 0; i < n; i++) {
-    const m = model('apples', APPLE_BOX, { length: cw * 0.98 });
-    m.position.x = -e.w + cw * (i + 0.5);
-    if (i % 2) m.rotation.y = Math.PI;
-    g.add(m);
-  }
-  return g;
-}
-
 export function entityObject(e: Entity, c: City): THREE.Object3D {
-  if (e.kind === 'crate' && c.id === 'safi') return pots(e);
   switch (e.kind) {
     case 'can':
       return juice();
     case 'cash':
       return cash();
     case 'crate':
-      return appleCrates(e);
+      return across(e, c, c.id === 'safi' ? 'POTROW' : 'CRATES'); // potters' wares in Safi, the pottery capital
     case 'awning':
-      return awning(e, c);
+      return across(e, c, 'BEAM'); // rugs hung low across the street
     case 'taxi':
       return car(e, c);
     case 'scooter':
-      return scooter();
+      return person('scooter', e.id);
     case 'donkey':
-      return donkeyCart();
+      return donkeyCart(c);
     case 'checkpoint':
-      return arch(e, false);
+      return checkpoint(e, c);
     case 'finish':
-      return arch(e, true);
+      return across(e, c, 'FINISH');
     case 'tajine':
       return tajinePickup();
     case 'skate':
-      return skatePickup();
+      return skateboard(c);
     case 'magnet':
       return flat('magnet', build_magnetPickup);
     case 'shield':
@@ -735,158 +541,25 @@ function build_ramp() {
   return g;
 }
 
-// Roadside scenery: house facades, palms, lamps and flags.
-function build_house(c: City, variant: number, side: number) {
-  // A Moroccan town house, 2 or 3 storeys: shops or a carved door on the ground floor, framed windows with
-  // shutters and the odd balcony above, a parapet roof with a satellite dish or a water tank. Built from
-  // boxes, then merged by flat() into one or two meshes.
-  const g = new THREE.Group();
-  const W = 6.6; // along the street
-  const D = 4; // away from it
-  const v = (k: number) => Math.floor(hashN(variant * 7 + side * 3 + k) * 1000);
-  const floors = 2 + (variant % 2); // 2 or 3 storeys, low enough to leave the skyline landmarks in view
-  const GROUND = 3.2;
-  const STOREY = 2.9;
-  const H = GROUND + (floors - 1) * STOREY;
-  const tones = [c.near, '#' + hex6(shadeHex(c.near, -10)), '#' + hex6(shadeHex(c.near, 5)), '#' + hex6(shadeHex(c.near, -18))];
-  const tone = tones[(variant + (side > 0 ? 1 : 0)) % tones.length];
-  const dark = shadeHex(tone, -22);
-  const fx = -side * (D / 2); // facade plane, facing the road
-  // A box on the facade: `wz` along the street, `t` thick, standing `out` proud of the wall.
-  const f = (wz: number, h: number, t: number, color: number | string, y: number, z: number, out = 0) =>
-    g.add(box(t, h, wz, color, fx - side * (t / 2 + out), y, z));
-
-  g.add(box(D, H, W, tone, 0, H / 2));
-  f(W, 0.55, 0.06, dark, 0.27, 0); // plinth
-  // Ground floor: two bays, each a shop (dark opening, half-raised shutter, striped awning) or a door.
-  // Shop awnings: mostly glazed green tile like the city's trims, now and then canvas.
-  const AWNINGS = [c.accent, c.accent, 0x2d6a4f, c.accent, 0xc1272d, 0xe9c46a];
-  for (const [k, z] of [[0, -1.65], [1, 1.65]] as const) {
-    if (v(k) % 3 !== 0) {
-      f(2.4, 2.5, 0.04, 0x2a2420, 1.35, z);
-      f(2.4, 0.8, 0.07, 0x9aa0a6, 2.2, z); // rolled-up shutter
-      const aw = box(0.9, 0.08, 2.6, AWNINGS[v(k + 4) % AWNINGS.length], fx - side * 0.45, 2.75, z);
-      aw.rotation.z = side * 0.28;
-      g.add(aw);
-    } else {
-      f(1.6, 2.7, 0.03, c.accent, 1.35, z); // tiled surround
-      f(1.1, 2.3, 0.06, 0x6b3e1f, 1.15, z); // carved wooden door
-      f(0.08, 0.08, 0.1, 0xd4a017, 1.2, z + 0.35); // knocker
-      // A little roof of green glazed tiles over the door, on carved beams.
-      const canopy = box(0.75, 0.14, 2.1, c.accent, fx - side * 0.36, 2.95, z);
-      canopy.rotation.z = side * 0.35;
-      g.add(canopy);
-      for (const bz of [-0.8, 0.8]) f(0.1, 0.1, 0.55, 0x5c3a1e, 2.8, z + bz);
-    }
-  }
-  // Upper storeys.
-  const frame = v(9) % 2 ? 0xffffff : shadeHex(tone, 18);
-  for (let fl = 1; fl < floors; fl++) {
-    const y0 = GROUND + (fl - 1) * STOREY;
-    f(W, 0.14, 0.08, dark, y0, 0); // floor band
-    const balcony = v(10 + fl) % 4 === 0;
-    for (const z of [-1.9, 0, 1.9]) {
-      if (z === 0 && !balcony && v(20 + fl) % 2) continue;
-      f(1.0, 1.45, 0.04, frame, y0 + 1.45, z);
-      if (c.night && v(50 + fl * 3 + Math.round(z)) % 3 !== 0) {
-        // A lit window at night.
-        const lit = new THREE.Mesh(geo('box0.07,1.22,0.78', () => new THREE.BoxGeometry(0.07, 1.22, 0.78)), mat(0xffcf7a, { emissive: true }));
-        lit.position.set(fx - side * 0.035, y0 + 1.45, z);
-        g.add(lit);
-      } else f(0.78, 1.22, 0.07, 0x2f3b45, y0 + 1.45, z); // glass
-      if (v(30 + fl) % 2) for (const sz of [-1, 1]) f(0.36, 1.25, 0.06, c.accent, y0 + 1.45, z + sz * 0.62, 0.02); // shutters
-    }
-    if (balcony) {
-      f(2.4, 0.12, 0.75, dark, y0 + 0.62, 0);
-      f(2.4, 0.75, 0.05, 0x2b2b2b, y0 + 1.0, 0, 0.7); // wrought-iron rail
-    }
-  }
-  // Roof: a parapet capped with the city's coloured tiles, a tiled eave under it, and what Moroccan roofs
-  // always carry.
-  f(W, 0.5, 0.28, tone, H + 0.25, 0);
-  g.add(box(D + 0.12, 0.3, W + 0.12, c.accent, 0, H + 0.62)); // tiled cap all round
-  const eave = box(0.6, 0.12, W, c.accent, fx - side * 0.28, H - 0.12, 0);
-  eave.rotation.z = side * 0.4;
-  g.add(eave);
-  if (v(40) % 2) {
-    const post = box(0.06, 0.6, 0.06, 0x888888, side * 0.4, H + 0.3, v(41) % 2 ? -1.8 : 1.8);
-    const dish = cyl(0.42, 0.42, 0.05, 10, 0xeeeeee, side * 0.3, H + 0.7, post.position.z);
-    dish.rotation.z = -side * 1.1;
-    g.add(post, dish);
-  }
-  if (v(42) % 3 === 0) g.add(cyl(0.45, 0.45, 0.9, 8, v(43) % 2 ? 0xf2f2f2 : 0x1d6fb8, side * 0.9, H + 0.45, v(44) % 2 ? 1 : -1)); // water tank
-  return g;
-}
-
 const hashN = (i: number) => {
   let x = Math.imul(i ^ 0x2c1b3c6d, 0x297a2d39);
   x ^= x >>> 15;
   return ((Math.imul(x, 0x85ebca6b) ^ (x >>> 13)) >>> 0) / 4294967296;
 };
-const hex6 = (n: number) => n.toString(16).padStart(6, '0');
-
-// Real Moroccan houses from the asset pack, picked per city. `front` is the axis the facade faces.
-type HouseModel = { key: string; data: BakedModel; front: 1 | -1 };
-const POPULAR: HouseModel = { key: 'popular', data: POPULAR_HOUSE, front: 1 };
-const DERBY: HouseModel = { key: 'derby', data: DERBY_HOUSE, front: 1 };
-const OLD: HouseModel = { key: 'old', data: OLD_HOUSE, front: 1 };
-const MIXED: HouseModel = { key: 'mixed', data: MIXED_FACADE, front: -1 };
-const RIAD: HouseModel = { key: 'riad', data: MOROCCO_HOUSE, front: 1 };
-const CITY_HOUSES: Record<string, HouseModel[]> = {
-  casablanca: [POPULAR, DERBY, POPULAR],
-  safi: [OLD, MIXED],
-  marrakech: [OLD, RIAD, MIXED],
-  fes: [OLD, MIXED, RIAD],
-  tangier: [POPULAR, RIAD],
-  rabat: [POPULAR, RIAD, MIXED],
-  agadir: [POPULAR, POPULAR, MIXED],
-  // Chefchaouen is all blue-washed walls: only the town houses built in code, in the city's blues.
-};
-
-export const hasModelHouses = (c: City) => !!CITY_HOUSES[c.id];
-
-// Returns the house and how deep it is, so the scene can put its facade on the pavement line.
-export function modelHouse(c: City, variant: number, side: number) {
-  const list = CITY_HOUSES[c.id] ?? [POPULAR];
-  const hm = list[variant % list.length];
-  const m = model(hm.key, hm.data, { height: 7.5 + (variant % 3) * 0.8, maxSide: 7.5 });
-  // Rotate so the facade looks across the street (+x for the left side, -x for the right side).
-  m.rotation.y = -side * (Math.PI / 2) + (hm.front < 0 ? Math.PI : 0);
-  const g = new THREE.Group();
-  g.add(m);
-  return { obj: g, depth: hm.data.size[2] * m.scale.x };
-}
-
 // Every baked model a run can show, keyed as model() keys them, so they can be decoded ahead of time.
 const STREET_MODELS: [string, BakedModel, Recolor?][] = [
   ['dacia', DACIA, grandTaxiPaint],
   ['police', POLICE_CAR],
   ['police-chaser', POLICE_CAR],
-  ['boy', BOY],
   ['juice', JUICE_BOTTLE],
   ['juice-giant', JUICE_BOTTLE],
   ['cash', BANKNOTE],
-  ['apples', APPLE_BOX],
-  ['palm', PALM_TREE],
-  ['maple', MAPLE_TREE],
-  ['teatable', TEA_TABLE],
   ['tagine', TAGINE],
-  ['majmar', MAJMAR],
-  ['stall', FRUIT_STALL],
-  ['spice', SPICE_MARKET],
   ['donkey', DONKEY],
   ['chicken', CHICKEN],
   ['busstop', BUS_STOP],
   ['minesign', MINE_SIGN],
-  ['oldman', OLD_MAN],
 ];
-const LANDMARK_MODELS: Partial<Record<Landmark, [string, BakedModel]>> = {
-  mosque: ['mosque', HASSAN_MOSQUE],
-  koutoubia: ['koutoubia', HASSAN_TOWER],
-  bab: ['bab', CITY_GATE],
-  ramparts: ['ramparts', RAMPARTS],
-};
-
 // One small piece of up-front work. Running a job twice is harmless: everything it builds is cached.
 export type WarmJob = { key: string; run: () => void };
 
@@ -898,15 +571,9 @@ export function warmJobs(c?: City): WarmJob[] {
     jobs.push({ key: `tex:${key}`, run: () => bakedMaterial(key, data, recolor) });
     jobs.push({ key: `geo:${key}`, run: () => bakedGeo(key, data) });
   };
-  const houses = c ? (CITY_HOUSES[c.id] ?? []) : Object.values(CITY_HOUSES).flat();
-  for (const hm of houses) add(hm.key, hm.data);
-  for (const lm of new Set(c ? c.landmarks : (Object.keys(LANDMARK_MODELS) as Landmark[]))) {
-    const m = LANDMARK_MODELS[lm];
-    if (m) add(m[0], m[1]);
-  }
   for (const [key, data, recolor] of STREET_MODELS) add(key, data, recolor);
-  jobs.push({ key: 'geo:boy-walk', run: () => geo('boy-walk', () => posedGeometry(BOY, KID_CYCLE.poses, kidPose, true)) });
-  jobs.push({ key: 'geo:oldman-seated', run: () => geo('oldman-seated', seatedOldMan) });
+  for (const city of c ? [c] : CITIES) jobs.push(...cityJobs(city));
+  jobs.push(...peopleJobs);
   return jobs;
 }
 
@@ -916,7 +583,7 @@ export function warmModels(c: City) {
 }
 
 // The decoded atlas of a model key, so the renderer can upload it to the GPU before the run, not mid-run.
-export const bakedMap = (key: string) => (bakedMats.get(key) as THREE.MeshLambertMaterial | undefined)?.map ?? undefined;
+export const bakedMap = (key: string) => (key === 'atlas' ? atlasMaterial() : bakedMats.get(key) as THREE.MeshLambertMaterial | undefined)?.map ?? undefined;
 
 // A bus shelter on the pavement, open side to the street.
 export function busStop(side: number) {
@@ -924,15 +591,6 @@ export function busStop(side: number) {
   const m = model('busstop', BUS_STOP, { height: 2.6 });
   m.rotation.y = -side * (Math.PI / 2);
   g.add(m);
-  return g;
-}
-
-// An old man in a djellaba strolling down the pavement toward you: 8 poses of one 1.44 s walk cycle
-// that covers 2 m, so walk him at 1.4 m/s or his feet slide.
-export const OLD_MAN_CYCLE = { poses: 8, seconds: 1.44, speed: 1.4 };
-export function oldMan() {
-  const g = new THREE.Group();
-  g.add(model('oldman', OLD_MAN, { height: 1.7 }));
   return g;
 }
 
@@ -1098,153 +756,13 @@ export function chickens(seed: number) {
   return g;
 }
 
-// A boy walking along the pavement. The model was baked standing in a T-pose, so the walk is made here:
-// the arms are lowered to his sides, and arms and legs swing about the shoulders and hips (model space:
-// front +z, hips at y 0.6, shoulders at y 0.77, x 0.14). 8 poses to a stride.
-export const KID_CYCLE = { poses: 8, seconds: 0.86, speed: 1.25 };
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-function kidPose(base: Float32Array, k: number) {
-  const out = new Float32Array(base.length);
-  const a = (k / KID_CYCLE.poses) * Math.PI * 2;
-  const swing = Math.sin(a) * 0.42;
-  const HIP = 0.6;
-  const SHOULDER = 0.77;
-  for (let i = 0; i < base.length; i += 3) {
-    let x = base[i];
-    let y = base[i + 1];
-    let z = base[i + 2];
-    const side = x < 0 ? -1 : 1;
-    // Arms: everything out past the shoulder, above the waist.
-    const arm = y > 0.64 ? smoothstep(0.12, 0.18, Math.abs(x)) : 0;
-    if (arm > 0) {
-      const px = side * 0.14;
-      const down = side * -1.32 * arm; // from straight out to hanging by the side
-      const dx = x - px;
-      const dy = y - SHOULDER;
-      x = px + dx * Math.cos(down) - dy * Math.sin(down);
-      y = SHOULDER + dx * Math.sin(down) + dy * Math.cos(down);
-      const th = side * swing * 0.7 * arm; // swings against the leg on the same side
-      const ry = y - SHOULDER;
-      y = SHOULDER + ry * Math.cos(th) - z * Math.sin(th);
-      z = ry * Math.sin(th) + z * Math.cos(th);
-    }
-    // Legs: below the hips, split down the middle.
-    const leg = smoothstep(HIP + 0.02, HIP - 0.06, y);
-    if (leg > 0) {
-      const th = -side * swing * leg;
-      const ry = y - HIP;
-      y = HIP + ry * Math.cos(th) - z * Math.sin(th);
-      z = ry * Math.sin(th) + z * Math.cos(th);
-    }
-    out[i] = x;
-    out[i + 1] = y + Math.abs(Math.cos(a)) * 0.012; // a slight bob in the step
-    out[i + 2] = z;
-  }
-  return out;
-}
-
-export function walkingKid() {
-  const m = model('boy', BOY, { height: 1.3 });
-  m.geometry = geo('boy-walk', () => posedGeometry(BOY, KID_CYCLE.poses, kidPose, true));
-  m.updateMorphTargets();
-  const g = new THREE.Group();
-  g.add(m);
-  return g;
-}
-
-export function palm() {
-  const g = new THREE.Group();
-  const m = model('palm', PALM_TREE, { height: 5.6 });
-  g.add(m);
-  return g;
-}
-
-// Street lamp: a dark green pole on the pavement with an arm reaching over the road (-x before turning) and
-// a lantern hanging from it.
-function build_lamp() {
-  const g = new THREE.Group();
-  const POLE = 0x1f2d26;
-  g.add(cyl(0.17, 0.2, 0.45, 8, POLE, 0, 0.22));
-  g.add(cyl(0.06, 0.1, 4.3, 8, POLE, 0, 2.6));
-  g.add(sphere(0.09, POLE, 0, 4.78, 0, 6));
-  g.add(box(1.25, 0.06, 0.06, POLE, -0.6, 4.6, 0));
-  const brace = cyl(0.025, 0.025, 0.75, 5, POLE, -0.3, 4.32, 0);
-  brace.rotation.z = -0.95;
-  g.add(brace);
-  g.add(cyl(0.012, 0.012, 0.16, 4, POLE, -1.2, 4.52, 0));
-  g.add(cyl(0.05, 0.17, 0.13, 6, POLE, -1.2, 4.38, 0)); // lantern cap
-  const bulb = new THREE.Mesh(geo('bulb', () => new THREE.SphereGeometry(0.14, 8, 6)), mat(0xfff1b8, { emissive: true }));
-  bulb.position.set(-1.2, 4.24, 0);
-  g.add(bulb);
-  return g;
-}
-
-export function maple() {
-  const g = new THREE.Group();
-  g.add(model('maple', MAPLE_TREE, { height: 6.5 }));
-  return g;
-}
-
-// A carved Moroccan tea table on the pavement, with a bottle of Charba on it and an incense burner beside it.
-export function teaTable() {
-  const g = new THREE.Group();
-  g.add(model('teatable', TEA_TABLE, { height: 0.6 }));
-  const b = model('juice', JUICE_BOTTLE, { height: 0.3 });
-  b.position.set(0.1, 0.6, 0);
-  g.add(b);
-  const m = model('majmar', MAJMAR, { height: 0.3 });
-  m.position.set(0, 0, 0.75);
-  g.add(m);
-  return g;
-}
-
-// Souk fruit stall on the pavement; its counter faces the street.
-export function fruitStall(side: number) {
-  const g = new THREE.Group();
-  const m = model('stall', FRUIT_STALL, { height: 2.3 });
-  m.rotation.y = -side * (Math.PI / 2) + Math.PI; // front is -z
-  g.add(m);
-  return g;
-}
-
-// A souk spice seller's row of burlap sacks heaped with spice cones, lengthwise along the pavement.
-export function spiceMarket() {
-  const g = new THREE.Group();
-  g.name = 'spice';
-  g.add(model('spice', SPICE_MARKET, { length: 4.5 }));
-  return g;
-}
-
-function build_flag() {
-  const g = new THREE.Group();
-  g.add(cyl(0.04, 0.04, 4, 6, 0x555555, 0, 2));
-  g.add(box(0.04, 0.8, 1.2, 0xc1272d, 0, 3.5, 0.62));
-  g.add(box(0.05, 0.25, 0.25, 0x006233, 0, 3.5, 0.62));
-  return g;
-}
-
 // Skyline landmarks far away, faded by fog.
 export function landmark(kind: Landmark, c: City) {
+  const made = moroccanLandmark(kind, c);
+  if (made) return made;
   const g = new THREE.Group();
   const col = shadeHex(c.far, -14);
   switch (kind) {
-    case 'minaret':
-      g.add(box(6, 34, 6, col, 0, 17));
-      g.add(box(6.4, 1.6, 6.4, c.accent, 0, 34));
-      g.add(box(2.8, 5, 2.8, col, 0, 37.5));
-      g.add(sphere(1.4, c.accent, 0, 40.5));
-      break;
-    case 'dome':
-      g.add(box(16, 9, 16, col, 0, 4.5));
-      {
-        const d = new THREE.Mesh(geo('dome', () => new THREE.SphereGeometry(7, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)), mat(c.accent));
-        d.position.y = 9;
-        g.add(d);
-      }
-      break;
     case 'gate':
       g.add(box(8, 18, 4, c.accent, -8, 9));
       g.add(box(8, 18, 4, c.accent, 8, 9));
@@ -1265,13 +783,6 @@ export function landmark(kind: Landmark, c: City) {
       g.add(cyl(0.6, 0.9, 18, 6, col, 0, 9));
       g.add(sphere(4.5, col, 0, 19, 0, 6));
       break;
-    case 'fortress':
-      // Ksar el Bahr: the Portuguese sea castle, square bastions with battlements.
-      g.add(box(34, 12, 14, col, 0, 6));
-      for (const x of [-17, 17]) g.add(box(9, 17, 9, col, x, 8.5));
-      for (let i = 0; i < 9; i++) g.add(box(2, 2, 14.4, col, -16 + i * 4, 13));
-      for (const x of [-17, 17]) for (const dx of [-3, 3]) g.add(box(2, 2, 9.4, col, x + dx, 18));
-      break;
     case 'kiln':
       // Pottery kilns on the potters' hill, beehive domes with a smoke stack.
       g.add(box(18, 6, 10, col, 0, 3));
@@ -1282,21 +793,6 @@ export function landmark(kind: Landmark, c: City) {
       }
       g.add(cyl(0.8, 1, 8, 6, 0x7b3f1d, 0, 10));
       break;
-    case 'mosque':
-      g.add(model('mosque', HASSAN_MOSQUE, { height: 62 }));
-      break;
-    case 'koutoubia':
-      g.add(model('koutoubia', HASSAN_TOWER, { height: 44 }));
-      break;
-    case 'bab':
-      g.add(model('bab', CITY_GATE, { height: 22 }));
-      break;
-    case 'ramparts': {
-      const m = model('ramparts', RAMPARTS, { height: 12 });
-      m.rotation.y = Math.PI / 2; // the long side runs along the horizon
-      g.add(m);
-      break;
-    }
     case 'mountain': {
       // A mountain range: a jagged ridge line with rocky facets falling toward the city, not lone cones.
       const geom = geo(`range${c.seed}`, () => {
@@ -1384,40 +880,31 @@ export function giantBottle() {
   return g;
 }
 
-function pots(e: Entity) {
-  return flat(`pots|${e.w}|${e.h}`, () => build_pots(e));
-}
-
-function awning(e: Entity, c: City) {
-  return flat(`awning|${c.id}|${e.w}|${e.y}|${e.h}`, () => build_awning(e, c));
-}
-
-function scooter() {
-  return flat('scooter', () => build_scooter());
-}
-
-function arch(e: Entity, finish: boolean) {
-  return flat(`arch|${finish}|${e.w}|${e.h}`, () => build_arch(e, finish));
-}
-
-function skatePickup() {
-  return flat('skate', () => build_skatePickup());
-}
-
 function taxi(c: City) {
   return flat(`taxi|${c.taxi}`, () => build_taxi(c));
 }
 
-export function house(c: City, variant: number, side: number) {
-  return flat(`house|${c.id}|${variant}|${side}`, () => build_house(c, variant, side));
-}
-
-export function lamp() {
-  return flat('lamp', () => build_lamp());
-}
-
-export function flag() {
-  return flat('flag', () => build_flag());
+// Pennants in red and green strung over the street, as on every feast day.
+export function garland() {
+  return flat('garland', () => {
+    const g = new THREE.Group();
+    const W = 6.9; // from wall to wall
+    const y = (x: number) => 5.9 + ((x * x) / (W * W)) * 1.3;
+    const cloth = [mat(0xc1272d).clone(), mat(0x0e7a43).clone(), mat(0xf4e9d2).clone()];
+    for (const m of cloth) m.side = THREE.DoubleSide;
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const a = -W + (2 * W * i) / n;
+      const b = a + (2 * W) / n;
+      const cord = box(Math.hypot(b - a, y(b) - y(a)), 0.02, 0.02, 0x2a2420, (a + b) / 2, (y(a) + y(b)) / 2);
+      cord.rotation.z = Math.atan2(y(b) - y(a), b - a);
+      g.add(cord);
+      const t = new THREE.BufferGeometry();
+      t.setAttribute('position', new THREE.Float32BufferAttribute([a + 0.12, y(a + 0.12), 0, (a + b) / 2, y((a + b) / 2) - 0.62, 0.05, b - 0.12, y(b - 0.12), 0], 3));
+      g.add(new THREE.Mesh(t, cloth[i % 3]));
+    }
+    return g;
+  });
 }
 
 // A zebra crossing across the street, and a manhole cover: painted and cast details on the asphalt.

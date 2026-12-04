@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tajinePickup } from './props';
+import { skateboard, tajinePickup } from './props';
 import type { Suit } from '../progression';
 import { JUMP_V } from '../engine';
 import { HERO } from './morocco/hero';
@@ -124,16 +124,7 @@ function makeTajine() {
 }
 
 function makeBoard() {
-  const board = new THREE.Group();
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 1.0), new THREE.MeshLambertMaterial({ color: 0xff7a00 }));
-  deck.position.y = 0.1;
-  board.add(deck);
-  for (const z of [-0.33, 0.33]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.34, 8), new THREE.MeshLambertMaterial({ color: 0x2b1300 }));
-    w.rotation.z = Math.PI / 2;
-    w.position.set(0, 0.05, z);
-    board.add(w);
-  }
+  const board = skateboard();
   board.visible = false;
   return board;
 }
