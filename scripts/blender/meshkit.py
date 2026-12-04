@@ -233,7 +233,8 @@ def to_object(name, parts, colors=None, aos=None, plain=False, collection=None):
                 a = 1.0 if aos is None else aos[off + i]
                 ca.data[li].color = (c[0] * a, c[1] * a, c[2] * a, 1)
                 if uvl:
-                    uvl.data[li].uv = p.uv[k][q] if p.uv else (0.004, 0.004)
+                    u = p.uv[k][q] if p.uv else (0.004, 0.004)
+                    uvl.data[li].uv = (u[0], 1 - u[1])  # the atlas's v runs down
                 li += 1
         off += len(p.v)
     flags, o = [], 0
