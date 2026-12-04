@@ -4,12 +4,11 @@ The game, its store configuration and its store listing are ready. These steps n
 devices or your decisions, so only you can do them. Do them in order; each takes minutes, except the store
 reviews.
 
-## 1. Fill in your contact address (5 minutes)
+## 1. Contact address and privacy policy
 
-The stores require a way for players to reach you about their data.
+Done: the contact address is in `src/config.ts` (shown in Settings › About › Privacy) and `store/privacy-policy.html`.
+Change it in both places if it ever moves. Still to do:
 
-- `src/config.ts`: set `CONTACT_EMAIL` (it appears in Settings › About › Privacy).
-- `store/privacy-policy.html`: replace the three `[developer contact email]` placeholders.
 - Host the privacy policy somewhere public. The quickest is GitHub Pages: repository Settings › Pages › deploy
   from the `main` branch; the page is then at `https://<you>.github.io/charbaman/store/privacy-policy.html`.
 
