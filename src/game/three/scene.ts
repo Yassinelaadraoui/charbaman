@@ -441,6 +441,9 @@ export class GameRenderer {
       sliding: s.slide > 0,
       skating: s.skate > 0,
       tajine: s.tajine > 0,
+      stunned: s.stun > 0,
+      waiting: s.phase === 'ready',
+      won: s.phase === 'clear',
       speed: s.speed,
       dt: s.time - this.lastTime,
     });
