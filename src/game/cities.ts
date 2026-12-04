@@ -39,6 +39,7 @@ export type City = {
   baseSpeed: number; // m/s
   density: number; // 0..1 obstacle density
   seed: number;
+  setts?: boolean; // a medina paved in stone, not asphalt
   night?: boolean; // lamps lit, dark sky
   chaser?: 'bottle' | 'police'; // what chases you at the end (the giant Charba unless set)
 };
@@ -153,7 +154,7 @@ export const CITIES: City[] = [
     near: '#C8553D',
     accent: '#2D6A4F',
     ground: ['#D98B5F', '#CF8055'],
-    road: ['#B5654A', '#AD5E44'],
+    road: ['#C47658', '#BC6E51'],
     curb: ['#F6D7B0', '#8B3A2B'],
     line: '#F6D7B0',
     taxi: '#F4C430',
@@ -162,6 +163,7 @@ export const CITIES: City[] = [
     chaseLength: 420,
     baseSpeed: 16.5,
     density: 0.55,
+    setts: true,
     seed: 23,
     chaser: 'police', // the medina police want a word
   },
@@ -177,7 +179,7 @@ export const CITIES: City[] = [
     near: '#D9B48F',
     accent: '#1D6FB8',
     ground: ['#BFA584', '#B39978'],
-    road: ['#8E7B66', '#86735F'],
+    road: ['#AD967B', '#A58E73'],
     curb: ['#1D6FB8', '#2A9D8F'],
     line: '#E9DCC9',
     taxi: '#C1121F',
@@ -186,6 +188,7 @@ export const CITIES: City[] = [
     chaseLength: 450,
     baseSpeed: 17.5,
     density: 0.65,
+    setts: true,
     seed: 37,
   },
   {
@@ -200,7 +203,7 @@ export const CITIES: City[] = [
     near: '#7FB2E5',
     accent: '#1F5FAF',
     ground: ['#A9C6E8', '#9FBDE0'],
-    road: ['#6C7A8C', '#657384'],
+    road: ['#8CA6C6', '#849EBE'],
     curb: ['#FFFFFF', '#2F6FC0'],
     line: '#FFFFFF',
     taxi: '#3B7DD8',
@@ -209,6 +212,7 @@ export const CITIES: City[] = [
     chaseLength: 470,
     baseSpeed: 18,
     density: 0.7,
+    setts: true,
     seed: 43,
   },
   {

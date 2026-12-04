@@ -75,21 +75,52 @@ export function asphaltTexture() {
   });
 }
 
-// Pavement: square paving slabs, 2 x 2 to a 1 m tile, each a slightly different shade, with grout between.
+// The medinas' paving: stone setts in staggered rows between two bands of long kerbstones, worn smooth, with the
+// gutter down the middle that every old lane has. One tile is 6 m square, like the asphalt.
+export function settsTexture() {
+  const S = 256;
+  const worn = valueNoise(S, 5, 21);
+  const grain = valueNoise(S, 64, 22);
+  const ROWS = 16;
+  return toTexture(S, (x, y) => {
+    const u = (x / S + 0.5) % 1; // 0 to 1 across the road; the texture is centred on it
+    const band = Math.min(Math.abs(u - 0.5), 0.5) < 0.045 ? 2 : Math.abs(Math.abs(u - 0.5) - 0.36) < 0.03 ? 1 : 0;
+    const rows = band ? 8 : ROWS;
+    const cols = band ? 1 : 24;
+    const r = Math.floor((y / S) * rows);
+    const fy = (y / S) * rows - r;
+    const across = band ? 0.5 : u * cols + (r % 2) * 0.5;
+    const cx = Math.floor(across);
+    const fx = across - cx;
+    const ew = S / rows;
+    const eh = S / cols;
+    const edge = Math.min(Math.min(fy, 1 - fy) * ew, band ? 9 : Math.min(fx, 1 - fx) * eh);
+    const seam = !band ? 9 : band === 2 ? Math.abs(Math.abs(u - 0.5) - 0.045) * S : Math.abs(Math.abs(Math.abs(u - 0.5) - 0.36) - 0.03) * S;
+    const i = y * S + x;
+    if (edge < 0.9 || seam < 0.9) return 0.58 + grain[i] * 0.08;
+    let v = 0.86 + (hash2(cx, r, 23 + band) - 0.5) * 0.2 + (worn[i] - 0.5) * 0.16 + (grain[i] - 0.5) * 0.1;
+    if (edge < 1.9) v -= 0.06;
+    if (band === 1) v += 0.08;
+    if (band === 2) v -= 0.12;
+    return v;
+  });
+}
+
+// Pavement: cement tiles with the khatam, the eight-pointed star of two crossed squares, 2 x 2 to a tile of 1.5 m.
 export function paverTexture() {
-  const S = 64;
-  const grain = valueNoise(S, 16, 7);
+  const S = 128;
+  const grain = valueNoise(S, 32, 7);
   return toTexture(S, (x, y) => {
     const half = S / 2;
-    const tx = Math.floor(x / half);
-    const ty = Math.floor(y / half);
-    const lx = x % half;
-    const ly = y % half;
-    if (lx < 2 || ly < 2) return 0.72; // grout
-    let v = 0.9 + (hash2(tx, ty, 9) - 0.5) * 0.12 + (grain[y * S + x] - 0.5) * 0.08;
-    if (lx < 4 || ly < 4) v += 0.04; // a lit bevel on the slab's edge
-    if (lx > half - 3 || ly > half - 3) v -= 0.05; // and a shaded one opposite
-    return v;
+    const px = Math.abs((x % half) + 0.5 - half / 2) / half;
+    const py = Math.abs((y % half) + 0.5 - half / 2) / half;
+    const g = (grain[y * S + x] - 0.5) * 0.07;
+    const tone = (hash2(Math.floor(x / half), Math.floor(y / half), 9) - 0.5) * 0.06;
+    if (Math.max(px, py) > 0.48) return 0.7 + g; // grout
+    const star = Math.min(Math.max(px, py), (px + py) * Math.SQRT1_2);
+    if (Math.abs(star - 0.27) < 0.016) return 0.68 + g; // its outline
+    if (star < 0.27) return 0.8 + g + tone + (star < 0.1 ? 0.14 : 0);
+    return 0.96 + g + tone;
   });
 }
 

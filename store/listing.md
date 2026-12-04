@@ -8,8 +8,10 @@ Copy these into App Store Connect and the Google Play Console. Character limits 
 - **Privacy policy URL:** host `store/privacy-policy.html` (for example with GitHub Pages) and paste its address
 - **Screenshots:** `store/screenshots/ios-6.7` (1290 × 2796, App Store 6.7-inch and 6.9-inch slots),
   `store/screenshots/android-phone` (1080 × 1920), French and Arabic sets in `ios-6.7-fr` and `ios-6.7-ar`
-- **Feature graphic (Google Play):** `store/feature-graphic.png` (1024 × 500)
-- **Icon:** `assets/icon.png` (1024 × 1024, no transparency)
+- **Feature graphic (Google Play):** `store/android/feature-graphic.png` (1024 × 500)
+- **Icons:** App Store `store/ios/app-icon-1024.png` (1024 × 1024, no transparency; EAS also builds it into the app
+  from `assets/icon.png`), Google Play `store/android/play-icon-512.png` (512 × 512)
+- **Full asset list and logo files:** `store/README.md`
 
 ---
 
@@ -21,13 +23,13 @@ Copy these into App Store Connect and the Google Play Console. Character limits 
 
 **Short description (Google Play)** (80): Run 8 Moroccan cities, grab Charba bottles and outrun the giant bottle!
 
-**Promotional text (App Store)** (170): Eight Moroccan cities, one orange hero. Dodge taxis and donkey carts, slide under souk awnings and escape the giant rolling Charba bottle!
+**Promotional text (App Store)** (170): Eight Moroccan cities, one hero in an orange djellaba. Dodge taxis and donkey carts, slide under the carpet stalls and escape the giant rolling Charba bottle!
 
 **Keywords (App Store)** (100): runner,morocco,casablanca,marrakech,rabat,agadir,chefchaouen,arcade,maroc,darija,fes,tangier
 
 **Description** (4000):
 
-Charbaman is the hero of Moroccan street drinks, and the giant Charba bottle is rolling after him!
+Orange djellaba, red fez, dark shades and a proud moustache: Charbaman is the hero of Moroccan street drinks, and the giant Charba bottle is rolling after him!
 
 Sprint through eight real Moroccan cities in a bright, retro 3D runner inspired by the classic arcade auto-runners of the 90s:
 
@@ -40,7 +42,7 @@ Sprint through eight real Moroccan cities in a bright, retro 3D runner inspired 
 • Chefchaouen: the blue streets of the Rif
 • Tangier: the final dash to the Strait
 
-Steer freely across the whole street, jump crates of oranges, slide under market awnings, dash low and weave between petit taxis, grand taxis, mopeds and donkey carts. Grab Charba bottles for points and extra lives, ride the skateboard for a burst of speed, pull bottles in with the magnet, take a knock with the shield, and watch out for the tajine that lands on your head and flips your controls!
+Steer freely across the whole street, jump crates of oranges, slide under stalls hung with Berber carpets, dash low and weave between petit taxis, grand taxis, mopeds and donkey carts. Grab Charba bottles for points and extra lives, ride the skateboard for a burst of speed, pull bottles in with the magnet, take a knock with the shield, and watch out for the tajine that lands on your head and flips your controls!
 
 Every city ends with the chase: the giant Charba bottle rolls after you, and every hit lets it gain.
 
@@ -49,7 +51,8 @@ Every city ends with the chase: the giant Charba bottle rolls after you, and eve
 • Spend your bottles on new suits: Majorelle blue, zellige green, Sahara sand and more
 • Three new daily challenges every day, and 12 achievements
 • Bottle combos up to x5 and bonus points for brushing past traffic
-• Moroccan streets full of life: kids cheering, old men strolling, cats, chickens, pigeons and gulls
+• Streets built like the real ones: zellige walls, carved doors, riad balconies, lantern and spice stalls, orange trees, and each city's own landmarks and colours
+• Full of life: men in djellabas, women in caftans, Gnawa musicians, kids with footballs, chickens, pigeons and gulls
 • Original chiptune music with darbuka and qraqeb
 • Online leaderboards for every city
 • In English, French and Arabic
@@ -66,13 +69,13 @@ Every city ends with the chase: the giant Charba bottle rolls after you, and eve
 
 **Description courte (Google Play)** (80) : De Casablanca à Tanger, ramasse les Charba et fuis la bouteille géante !
 
-**Texte promotionnel (App Store)** (170) : Huit villes marocaines, un héros orange. Évite les petits taxis et les charrettes, glisse sous les auvents du souk et échappe à la bouteille géante !
+**Texte promotionnel (App Store)** (170) : Huit villes, un héros en djellaba orange. Évite les petits taxis et les charrettes, glisse sous les étals de tapis et échappe à la bouteille géante !
 
 **Mots-clés (App Store)** (100) : course,maroc,casablanca,marrakech,rabat,agadir,chefchaouen,arcade,darija,tanger,fes,runner
 
 **Description** (4000) :
 
-Charbaman est le héros des boissons de rue marocaines, et la bouteille géante de Charba lui roule après !
+Djellaba orange, tarbouche rouge, lunettes noires et fière moustache : Charbaman est le héros des boissons de rue marocaines, et la bouteille géante de Charba lui roule après !
 
 Fonce à travers huit vraies villes marocaines dans un jeu de course 3D rétro et coloré, inspiré des grands jeux d’arcade des années 90 :
 
@@ -85,7 +88,7 @@ Fonce à travers huit vraies villes marocaines dans un jeu de course 3D rétro e
 • Chefchaouen : les ruelles bleues du Rif
 • Tanger : le sprint final jusqu’au Détroit
 
-Dirige-toi librement dans toute la rue, saute les caisses d’oranges, glisse sous les auvents et faufile-toi entre petits taxis, grands taxis, mobylettes et charrettes. Ramasse les bouteilles de Charba pour des points et des vies, file sur le skateboard, attire les bouteilles avec l’aimant, encaisse un coup avec le bouclier, et gare au tajine qui tombe sur ta tête et inverse les commandes !
+Dirige-toi librement dans toute la rue, saute les caisses d’oranges, glisse sous les étals de tapis berbères et faufile-toi entre petits taxis, grands taxis, mobylettes et charrettes. Ramasse les bouteilles de Charba pour des points et des vies, file sur le skateboard, attire les bouteilles avec l’aimant, encaisse un coup avec le bouclier, et gare au tajine qui tombe sur ta tête et inverse les commandes !
 
 Chaque ville finit par la poursuite : la Charba géante te roule après, et chaque coup la rapproche.
 
@@ -94,7 +97,8 @@ Chaque ville finit par la poursuite : la Charba géante te roule après, et chaq
 • Dépense tes bouteilles en nouvelles tenues : bleu Majorelle, vert zellige, sable du Sahara et plus
 • Trois nouveaux défis chaque jour et 12 succès
 • Combos de bouteilles jusqu’à x5 et bonus quand tu frôles la circulation
-• Des rues pleines de vie : enfants qui t’encouragent, vieux promeneurs, chats, poules, pigeons et goélands
+• Des rues comme en vrai : zellige, portes sculptées, balcons de riads, étals de lanternes et d’épices, orangers, et les monuments et couleurs de chaque ville
+• Pleines de vie : hommes en djellaba, femmes en caftan, musiciens gnaoua, enfants au ballon, poules, pigeons et goélands
 • Musique chiptune originale avec darbouka et qraqeb
 • Classements en ligne pour chaque ville
 • En français, en anglais et en arabe
@@ -111,13 +115,13 @@ Chaque ville finit par la poursuite : la Charba géante te roule après, et chaq
 
 **الوصف القصير (Google Play)** (80): من الدار البيضاء إلى طنجة، اجمع زجاجات الشربة واهرب من الزجاجة العملاقة!
 
-**النص الترويجي (App Store)** (170): ثماني مدن مغربية وبطل برتقالي واحد. تفادَ سيارات الأجرة وعربات الحمير، انزلق تحت مظلات السوق واهرب من زجاجة الشربة العملاقة!
+**النص الترويجي (App Store)** (170): ثماني مدن مغربية وبطل بجلابة برتقالية. تفادَ سيارات الأجرة وعربات الحمير، انزلق تحت زرابي السوق واهرب من زجاجة الشربة العملاقة!
 
 **الكلمات المفتاحية (App Store)** (100): جري,المغرب,الدار البيضاء,مراكش,الرباط,أكادير,شفشاون,طنجة,فاس,لعبة,شربة,أركيد
 
 **الوصف** (4000):
 
-شربة مان هو بطل مشروبات الشارع المغربية، وزجاجة الشربة العملاقة تتدحرج وراءه!
+بجلابة برتقالية وطربوش أحمر ونظارات سوداء وشارب فخور، شربة مان هو بطل مشروبات الشارع المغربية، وزجاجة الشربة العملاقة تتدحرج وراءه!
 
 اركض عبر ثماني مدن مغربية حقيقية في لعبة جري ثلاثية الأبعاد بألوان زاهية وطابع كلاسيكي مستوحى من ألعاب الأركيد في التسعينات:
 
@@ -130,7 +134,7 @@ Chaque ville finit par la poursuite : la Charba géante te roule après, et chaq
 • شفشاون: أزقة الريف الزرقاء
 • طنجة: الركض الأخير نحو المضيق
 
-تحرك بحرية في كل الشارع، اقفز فوق صناديق البرتقال، انزلق تحت مظلات السوق وتفادَ سيارات الأجرة الصغيرة والكبيرة والدراجات وعربات الحمير. اجمع زجاجات الشربة لتربح النقاط والأرواح، اركب لوح التزلج لتسرع، اجذب الزجاجات بالمغناطيس، تلقَّ ضربة بالدرع، واحذر الطاجين الذي يسقط على رأسك ويعكس التحكم!
+تحرك بحرية في كل الشارع، اقفز فوق صناديق البرتقال، انزلق تحت أكشاك الزرابي وتفادَ سيارات الأجرة الصغيرة والكبيرة والدراجات وعربات الحمير. اجمع زجاجات الشربة لتربح النقاط والأرواح، اركب لوح التزلج لتسرع، اجذب الزجاجات بالمغناطيس، تلقَّ ضربة بالدرع، واحذر الطاجين الذي يسقط على رأسك ويعكس التحكم!
 
 كل مدينة تنتهي بمطاردة: زجاجة الشربة العملاقة تتدحرج خلفك، وكل ضربة تقربها منك.
 
@@ -139,7 +143,8 @@ Chaque ville finit par la poursuite : la Charba géante te roule après, et chaq
 • اصرف زجاجاتك على بدلات جديدة: أزرق ماجوريل، أخضر الزليج، رمال الصحراء والمزيد
 • ثلاثة تحديات جديدة كل يوم و12 إنجازاً
 • كومبو القنينات حتى x5 ونقاط إضافية عندما تمر بجانب السيارات
-• شوارع مغربية نابضة بالحياة: أطفال يشجعون، شيوخ يتمشون، قطط ودجاج وحمام ونوارس
+• شوارع كما في الواقع: زليج وأبواب منقوشة وشرفات الرياض وأكشاك الفوانيس والتوابل وأشجار البرتقال، ومعالم كل مدينة وألوانها
+• نابضة بالحياة: رجال بالجلابة ونساء بالقفطان وموسيقيو كناوة وأطفال بالكرة ودجاج وحمام ونوارس
 • موسيقى أصلية بطابع الدربوكة والقراقب
 • لوحات متصدرين على الإنترنت لكل مدينة
 • بالعربية والفرنسية والإنجليزية

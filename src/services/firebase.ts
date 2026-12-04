@@ -12,15 +12,16 @@ import {
 } from 'firebase/firestore';
 import type { ScoreEntry } from './storage';
 
-// Values come from .env (see .env.example). EXPO_PUBLIC_ vars are inlined at build time,
-// so they must be read with dot access.
+// Defaults to the charbaman-game project. These are public client keys; access is controlled by
+// firebase/firestore.rules. Set the EXPO_PUBLIC_ vars (see .env.example) to use another project: they are
+// inlined at build time, so they must be read with dot access. Override all of them together.
 const config = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || 'AIzaSyCjVJRNJ-M3HEykRptDbo6X3VVMddI32H8',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || 'charbaman-game.firebaseapp.com',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || 'charbaman-game',
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || 'charbaman-game.firebasestorage.app',
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '152437913027',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '1:152437913027:web:831104854ca349783e7976',
 };
 
 export const firebaseEnabled = Boolean(config.apiKey && config.projectId);
