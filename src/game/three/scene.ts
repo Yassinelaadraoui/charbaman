@@ -290,8 +290,8 @@ export class GameRenderer {
     this.hemi.groundColor = color(c.ground[1]);
     this.sun.color = color(c.sun);
     // Night: the street lit by its lamps under a dark sky.
-    this.hemi.intensity = c.night ? 0.75 : 1.6;
-    this.sun.intensity = c.night ? 0.55 : 1.6;
+    this.hemi.intensity = c.night ? 1.0 : 1.6;
+    this.sun.intensity = c.night ? 0.8 : 1.6;
     this.sea.visible = !!c.sea;
     (this.road.material as THREE.MeshBasicMaterial).map = c.setts ? this.setts : this.asphalt;
     if (c.sea) (this.sea.material as THREE.MeshBasicMaterial).color = color(c.sea);
