@@ -4,6 +4,7 @@ art/charbaman.blend.
 
   blender -b --python scripts/blender/hero.py -- [--preview DIR] [--only-preview]
   blender -b --python scripts/blender/hero.py -- --art        (the menu and shop pictures in assets/)
+  blender -b --python scripts/blender/hero.py -- --brand      (store/logo/hero.png, the big one scripts/brand/ cuts the icons from)
 """
 import os
 import sys
@@ -192,6 +193,8 @@ def main():
         preview(parts, aos, B, argv[argv.index('--preview') + 1])
     if '--only-preview' in argv:
         return
+    if '--brand' in argv:
+        return art(parts, aos, B, big=True)
     if '--art' in argv:
         return art(parts, aos, B)
     names = list(B)
@@ -277,7 +280,7 @@ def sticker(path, rim):
     print(os.path.basename(path), n.size[:])
 
 
-def art(parts, aos, B):
+def art(parts, aos, B, big=False):
     """assets/charbaman.png for the menus, and assets/suits/*.png for the shop."""
     R, P = solve(toast(), SEGS, 0.0)
     posed = []
@@ -294,6 +297,14 @@ def art(parts, aos, B):
     sc = bpy.context.scene
     sc.render.film_transparent = True
     os.makedirs(os.path.join(ROOT, 'assets/suits'), exist_ok=True)
+    if big:
+        ob = to_object('p', posed, {**dressed(None), 'juice': '#FF8A14', 'label': '#FFF4E6'}, allao)
+        ob.data.materials.append(vcol_material())
+        studio((0.05, 0, 0.96), 5.4, 8, 0.06, 78, (2340, 2860), '#fff0dc')
+        sc.world.node_tree.nodes['Background'].inputs[1].default_value = 0.75
+        bpy.data.objects['sun'].rotation_euler = (0.9, 0.1, 0.45)
+        render(os.path.join(ROOT, 'store/logo/hero.png'))
+        return
     for name, suit in SUITS.items():
         colors = {**dressed(suit), 'juice': '#FF8A14', 'label': '#FFF4E6'}
         for path, size, rim in ([('assets/charbaman.png', (900, 1100), 9)] if name == 'classic' else []) + [(f'assets/suits/{name}.png', (340, 420), 3)]:

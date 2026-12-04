@@ -22,20 +22,18 @@ The stores require a way for players to reach you about their data.
 Google Play note: new personal developer accounts must run a **closed test with at least 12 testers for 14
 days** before they can publish to production. Start that as soon as you have a build (step 5).
 
-## 3. Link the project to EAS
+## 3. EAS
 
-```bash
-npx eas-cli@latest login
-npx eas-cli@latest init        # adds your projectId and owner to app.json; commit that change
-```
+Done: the project is linked (`projectId` and `owner` are in `app.json`). On a new computer, sign in with
+`npx eas-cli@latest login`.
 
 The bundle identifier and package name are `com.yassine.charbaman` (in `app.json`). They can never change after
 the first upload, so change them now if you want a different one.
 
-## 4. Online leaderboard (optional)
+## 4. Online leaderboard
 
-Without it the game keeps scores on the phone only, and both privacy questionnaires become "no data collected".
-To turn it on:
+Done: it runs on its own Firebase project, `charbaman-game`, whose public web config is built in (README › Firebase
+leaderboard). Answer the privacy questionnaires with the leaderboard on. To move it to another project:
 
 1. Create a Firebase project, add a Web app, enable Cloud Firestore (README › Firebase leaderboard).
 2. Deploy the rules: `npx firebase-tools deploy --only firestore:rules`.
@@ -77,11 +75,15 @@ Check on at least one older Android phone and one iPhone:
 - [ ] The HUD clears the notch and the home bar
 - [ ] French and Arabic read correctly (Settings › Language)
 - [ ] Posting a score works (if Firebase is on)
+- [ ] The new streets run smoothly: the redesign has more buildings and people than before and was only timed on a computer
 - [ ] The Marrakech police-van chase and the Rabat night stage run smoothly (they are the heaviest scenes)
 - [ ] Suits, daily challenges and achievements survive closing and reopening the app
 - [ ] No warnings flood the logs (`npx expo start`, then open the build); the earlier expo-gl warnings are silenced
 
 ## 6. Production builds and submission
+
+Android builds up to 3 (4 December 2026) have the old look. Make a new one for the stores, so that the game matches
+its icon and screenshots.
 
 ```bash
 npx eas-cli@latest build --profile production --platform all
@@ -104,8 +106,8 @@ App Review notes: "No login required. Tap Play the Cities, then Casablanca."
 ## 8. Things worth a second look before launch
 
 - **Names and brands.** "Charba" and the hero are original, and the game is inspired by the 1999 game Pepsiman
-  without using its name or art. The round emblem on the hero's chest was orange, white and blue, close enough to a
-  soda globe to invite a complaint; it is now orange, white and Charba green (icon, splash, sprite and screenshots). If "Charba" is, or becomes, a real drink brand in Morocco, check with them.
+  without using its name or art. The hero is our own model (orange djellaba, red fez, a green
+  zellige star), with nothing left of the silver suit or the round emblem of the old drawing. If "Charba" is, or becomes, a real drink brand in Morocco, check with them.
 - **The 200 dirham note** is a stylised 3D model of real currency; banknote images are usually fine in games, but
   you can swap it for a generic coin pile if you prefer to avoid the question.
 - **The danger signs** before each chase use a real landmine-warning design (skull and "خطر ألغام"). Given the real

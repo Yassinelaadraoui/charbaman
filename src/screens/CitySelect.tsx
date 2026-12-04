@@ -14,6 +14,8 @@ export function CitySelect({ unlocked, best, stars, onPick, onBack }: Props) {
     Animated.stagger(90, anims.map((a) => Animated.spring(a, { toValue: 1, useNativeDriver: true, friction: 7 }))).start();
   }, [anims]);
 
+  const ar = lang() === 'ar'; // Arabic reads from the right, so the score and the stars move to the left
+
   return (
     <LinearGradient colors={[colors.orangeDeep, '#7A2E00']} style={{ flex: 1 }}>
       <Screen>
@@ -36,14 +38,14 @@ export function CitySelect({ unlocked, best, stars, onPick, onBack }: Props) {
                     </View>
                     <View style={[styles.road, { backgroundColor: c.road[0] }]} />
                     <View style={styles.cardBody}>
-                      <Text style={styles.stage}>{t('stage', { n: i + 1 })}</Text>
-                      <Text style={styles.cityName}>{cityName(c)}</Text>
-                      <Text style={styles.arabic}>{lang() === 'ar' ? c.name : c.arabic}</Text>
-                      <Text style={styles.tagline}>{locked ? t('locked') : cityTagline(c)}</Text>
+                      <Text style={[styles.stage, ar && styles.rtl]}>{t('stage', { n: i + 1 })}</Text>
+                      <Text style={[styles.cityName, ar && styles.rtl]}>{cityName(c)}</Text>
+                      <Text style={[styles.arabic, ar && styles.rtl]}>{ar ? c.name : c.arabic}</Text>
+                      <Text style={[styles.tagline, ar && styles.rtl]}>{locked ? t('locked') : cityTagline(c)}</Text>
                     </View>
-                    {!!best[c.id] && <Text style={styles.best}>{t('best', { n: fmt(best[c.id]) })}</Text>}
+                    {!!best[c.id] && <Text style={[styles.best, ar && styles.bestLeft]}>{t('best', { n: fmt(best[c.id]) })}</Text>}
                     {!locked && (
-                      <Text style={styles.stars} accessibilityLabel={`${stars[c.id] ?? 0} / 3`}>
+                      <Text style={[styles.stars, ar && styles.starsLeft]} accessibilityLabel={`${stars[c.id] ?? 0} / 3`}>
                         {[0, 1, 2].map((k) => (k < (stars[c.id] ?? 0) ? '★' : '☆')).join('')}
                       </Text>
                     )}
@@ -73,5 +75,8 @@ const styles = StyleSheet.create({
   tagline: { color: colors.white, fontWeight: '700', fontSize: 13, marginTop: 4, maxWidth: '60%', ...shadow },
   starsHint: { color: colors.gold, fontSize: 12, fontWeight: '800', marginTop: -8, marginBottom: 14 },
   stars: { position: 'absolute', right: 12, top: 40, color: colors.gold, fontSize: 22, fontWeight: '900', ...shadow },
+  rtl: { textAlign: 'right', alignSelf: 'flex-end' },
+  starsLeft: { right: 'auto', left: 12 },
+  bestLeft: { right: 'auto', left: 10 },
   best: { position: 'absolute', right: 10, top: 10, color: colors.ink, backgroundColor: colors.gold, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
 });
