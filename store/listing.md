@@ -5,7 +5,7 @@ Copy these into App Store Connect and the Google Play Console. Character limits 
 - **Category:** Games › Arcade (App Store secondary: Games › Action; Google Play: Arcade)
 - **Price:** Free, no in-app purchases, no ads
 - **Support URL / marketing URL:** a page you control (the GitHub repository works for a start)
-- **Privacy policy URL:** host `store/privacy-policy.html` (for example with GitHub Pages) and paste its address
+- **Privacy policy URL:** https://charbaman-game.web.app/privacy-policy.html
 - **Screenshots:** `store/screenshots/ios-6.7` (1290 × 2796, App Store 6.7-inch and 6.9-inch slots),
   `store/screenshots/android-phone` (1080 × 1920), French and Arabic sets in `ios-6.7-fr` and `ios-6.7-ar`
 - **Feature graphic (Google Play):** `store/android/feature-graphic.png` (1024 × 500)

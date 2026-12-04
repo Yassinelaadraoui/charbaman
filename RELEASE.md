@@ -6,11 +6,9 @@ reviews.
 
 ## 1. Contact address and privacy policy
 
-Done: the contact address is in `src/config.ts` (shown in Settings › About › Privacy) and `store/privacy-policy.html`.
-Change it in both places if it ever moves. Still to do:
-
-- Host the privacy policy somewhere public. The quickest is GitHub Pages: repository Settings › Pages › deploy
-  from the `main` branch; the page is then at `https://<you>.github.io/charbaman/store/privacy-policy.html`.
+Done: the contact address is in `src/config.ts` (shown in Settings › About › Privacy) and `public/privacy-policy.html`.
+Change it in both places if it ever moves. The policy is live at https://charbaman-game.web.app/privacy-policy.html and
+goes up with every `npm run deploy:web`.
 
 ## 2. Accounts
 
@@ -81,8 +79,7 @@ Check on at least one older Android phone and one iPhone:
 
 ## 6. Production builds and submission
 
-Android builds up to 3 (4 December 2026) have the old look. Make a new one for the stores, so that the game matches
-its icon and screenshots.
+Android builds up to 3 have the old look. Use build 4 (4 December 2026) or later, which matches the icon and screenshots.
 
 ```bash
 npx eas-cli@latest build --profile production --platform all
