@@ -18,5 +18,20 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
+
+    // reports/{id}: a player flags a leaderboard name. Write-only from the app; the developer reads them
+    // in the Firebase console and deletes the score.
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['mode', 'scoreId', 'name', 'reason', 'createdAt'])
+        && request.resource.data.mode in ['endless', 'casablanca', 'rabat', 'safi', 'agadir', 'marrakech', 'fes', 'chefchaouen', 'tangier']
+        && request.resource.data.scoreId is string
+        && request.resource.data.scoreId.size() > 0
+        && request.resource.data.scoreId.size() <= 64
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 16
+        && request.resource.data.reason in ['offensive', 'cheating']
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
   }
 }
