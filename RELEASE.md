@@ -39,6 +39,17 @@ leaderboard). Answer the privacy questionnaires with the leaderboard on. To move
    `npx eas-cli@latest env:create --environment production --name EXPO_PUBLIC_FIREBASE_API_KEY --value ...`
    (repeat for each variable, and for `preview` too).
 
+### Reports and blocking (App Store guideline 1.2)
+
+Players tap a leaderboard name to report it (offensive name or impossible score) or block it. Blocking and
+reporting hide that name on their phone at once (saved with their progress). Reports are written to the `reports`
+collection, which the app cannot read. Apple expects reports to be acted on within 24 hours:
+
+1. After changing `firebase/firestore.rules`, deploy them: `npx firebase-tools deploy --only firestore:rules --project charbaman-game`
+   (or `npm run deploy:web`, which also deploys the website). Until then reports fail and only the block works.
+2. Check Firebase console › Firestore › `reports` daily. Each report has `mode` and `scoreId`: delete
+   `leaderboards/{mode}/scores/{scoreId}` if the name is offensive or the score is impossible, then delete the report.
+
 ## 5. Test builds on real phones
 
 So far the game has been tested in the web build and by the headless bot (`npm test`), not on a phone.

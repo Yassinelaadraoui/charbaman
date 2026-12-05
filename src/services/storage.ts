@@ -4,7 +4,8 @@ import { Challenge, RunStats, Suit, challengeMet, dailyChallenges, newAchievemen
 
 const KEY = 'charbaman:save:v1';
 
-export type ScoreEntry = { name: string; score: number; cans: number; at: number };
+// id is the online leaderboard's document id; scores kept on the phone have none.
+export type ScoreEntry = { name: string; score: number; cans: number; at: number; id?: string };
 
 export type Settings = {
   sound: boolean;
@@ -29,6 +30,7 @@ export type SaveData = {
   daily: { date: string; done: string[] }; // today's finished challenge ids
   achievements: string[];
   totals: { bottles: number; closeCalls: number; runs: number; dailies: number };
+  hidden: string[]; // leaderboard names this player blocked (lower case), never shown to them again
 };
 
 export const defaultSettings: Settings = { sound: true, music: true, haptics: true, lang: 'auto', graphics: 'high' };
@@ -45,6 +47,7 @@ const empty: SaveData = {
   daily: { date: '', done: [] },
   achievements: [],
   totals: { bottles: 0, closeCalls: 0, runs: 0, dailies: 0 },
+  hidden: [],
 };
 
 export async function loadSave(): Promise<SaveData> {
@@ -77,7 +80,13 @@ export function recordLocal(data: SaveData, mode: string, entry: ScoreEntry): Sa
 }
 
 // Locks the cities and clears scores, but keeps the player's name and settings.
-export const resetProgress = (data: SaveData): SaveData => ({ ...empty, name: data.name, settings: data.settings });
+export const resetProgress = (data: SaveData): SaveData => ({ ...empty, name: data.name, settings: data.settings, hidden: data.hidden });
+
+// Blocking a leaderboard player hides every score posted under that name, on this phone.
+export const nameKey = (name: string) => name.trim().toLowerCase();
+export const hidePlayer = (data: SaveData, name: string): SaveData =>
+  data.hidden.includes(nameKey(name)) ? data : { ...data, hidden: [...data.hidden, nameKey(name)] };
+export const unhideAll = (data: SaveData): SaveData => ({ ...data, hidden: [] });
 
 export type RunReward = { earned: number; daily: Challenge[]; achievements: string[]; stars: number; starsBefore: number };
 

@@ -138,6 +138,7 @@ export function ResultScreen({ result, name, isBest, reward, onSaveName, onRetry
               />
             )}
             {status === 'rejected' && <Text style={styles.warn}>{t('nameRejected')}</Text>}
+            {firebaseEnabled && status !== 'sent' && <Text style={styles.rules}>{t('postRules')}</Text>}
             {status === 'failed' && <Text style={styles.warn}>{t('postFailed')}</Text>}
           </View>
 
@@ -166,6 +167,7 @@ const Stat = ({ label, value, prefix = '' }: { label: string; value: number; pre
 );
 
 const styles = StyleSheet.create({
+  rules: { color: colors.cream, fontSize: 12, textAlign: 'center', marginTop: 6, opacity: 0.85 },
   center: {
     flexGrow: 1,
     alignItems: 'center',

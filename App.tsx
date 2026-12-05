@@ -18,7 +18,7 @@ import { suitOf } from './src/game/progression';
 import { jobsFor, preloadInBackground } from './src/game/three/preload';
 import { reportAchievements } from './src/services/achievements';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
-import { RunReward, SaveData, Settings, applyRun, buySuit, loadSave, recordLocal, resetProgress, writeSave } from './src/services/storage';
+import { RunReward, SaveData, Settings, applyRun, buySuit, loadSave, recordLocal, hidePlayer, resetProgress, unhideAll, writeSave } from './src/services/storage';
 import { setHaptics, setMuted } from './src/services/sound';
 import { playMusic, runTrack, setMusicEnabled, suspendMusic } from './src/services/music';
 import { setLang } from './src/i18n';
@@ -177,7 +177,16 @@ export default function App() {
       screen = <AchievementsScreen unlocked={save.achievements} onBack={() => setRoute({ name: 'title' })} />;
       break;
     case 'leaderboard':
-      screen = <LeaderboardScreen local={save.local} initial={route.tab} onBack={() => setRoute({ name: 'title' })} />;
+      screen = (
+        <LeaderboardScreen
+          local={save.local}
+          hidden={save.hidden}
+          onBlock={(name) => update(hidePlayer(save, name))}
+          onUnhideAll={() => update(unhideAll(save))}
+          initial={route.tab}
+          onBack={() => setRoute({ name: 'title' })}
+        />
+      );
       break;
     case 'game':
       screen = (

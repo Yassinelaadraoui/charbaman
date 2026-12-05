@@ -65,10 +65,32 @@ export async function fetchTop(mode: string, count = 20): Promise<ScoreEntry[] |
     const snap = await getDocs(query(scoresRef(d, mode), orderBy('score', 'desc'), limit(count)));
     return snap.docs.map((doc) => {
       const v = doc.data();
-      return { name: String(v.name ?? '???'), score: Number(v.score ?? 0), cans: Number(v.cans ?? 0), at: v.createdAt?.toMillis?.() ?? 0 };
+      return { id: doc.id, name: String(v.name ?? '???'), score: Number(v.score ?? 0), cans: Number(v.cans ?? 0), at: v.createdAt?.toMillis?.() ?? 0 };
     });
   } catch (err) {
     console.warn('fetchTop failed', err);
     return null;
+  }
+}
+
+export type ReportReason = 'offensive' | 'cheating';
+
+// A player flags a leaderboard name. Reports go to the reports collection, which only the developer can read
+// (Firebase console); the score is then removed by hand. The app cannot read, change or delete reports.
+export async function reportScore(mode: string, entry: ScoreEntry, reason: ReportReason): Promise<boolean> {
+  const d = getDb();
+  if (!d || !entry.id) return false;
+  try {
+    await addDoc(collection(d, 'reports'), {
+      mode,
+      scoreId: entry.id,
+      name: entry.name.slice(0, 16),
+      reason,
+      createdAt: serverTimestamp(),
+    });
+    return true;
+  } catch (err) {
+    console.warn('reportScore failed', err);
+    return false;
   }
 }
