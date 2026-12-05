@@ -7,8 +7,8 @@ reviews.
 ## 1. Contact address and privacy policy
 
 Done: the contact address is in `src/config.ts` (shown in Settings › About › Privacy) and `public/privacy-policy.html`.
-Change it in both places if it ever moves. The policy is live at https://charbaman-game.web.app/privacy-policy.html and
-goes up with every `npm run deploy:web`.
+Change it in both places if it ever moves. The policy is live at https://charbaman-game.web.app/privacy-policy.html and the support page
+(App Store Support URL) at https://charbaman-game.web.app/support.html. Both go up with every `npm run deploy:web`.
 
 ## 2. Accounts
 
